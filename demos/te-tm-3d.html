@@ -1,0 +1,2056 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TE &amp; TM Waveguide Polarization (3D)</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: #0b1120;
+      color: #e2e8f0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      display: flex;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    /* Left Sidebar */
+    .sidebar {
+      width: 318px;
+      flex-shrink: 0;
+      height: 100%;
+      background: #0f172a;
+      border-right: 1px solid #1e293b;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 14px 16px 18px;
+      gap: 12px;
+      z-index: 10;
+    }
+
+    .sidebar::-webkit-scrollbar { width: 6px; }
+    .sidebar::-webkit-scrollbar-track { background: #0f172a; }
+    .sidebar::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #94a3b8;
+      text-decoration: none;
+      margin-bottom: 6px;
+      transition: color 0.15s ease;
+    }
+    .back-link:hover { color: #38bdf8; }
+
+    .brand-header {
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 10px;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: -0.01em;
+      margin: 0 0 3px 0;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      margin: 0;
+    }
+
+    .section-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #64748b;
+      margin: 0 0 7px 0;
+    }
+
+    .card {
+      background: #111c33;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 11px 12px;
+    }
+
+    /* Mode Selector Buttons */
+    .mode-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .mode-btn {
+      width: 100%;
+      text-align: left;
+      background: #16223a;
+      border: 1px solid #263554;
+      color: #cbd5e1;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.15s ease;
+    }
+    .mode-btn:hover {
+      background: #1d2d4d;
+      color: #ffffff;
+      border-color: #3b527d;
+    }
+    .mode-btn.active {
+      background: rgba(14, 165, 233, 0.16);
+      border-color: #38bdf8;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .mode-pill {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Segmented Option Buttons */
+    .seg-group {
+      display: flex;
+      gap: 4px;
+      background: #0b1120;
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid #1e293b;
+    }
+    .seg-btn {
+      flex: 1;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #94a3b8;
+      padding: 6px 6px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+    .seg-btn:hover { color: #e2e8f0; }
+    .seg-btn.active {
+      background: #1e293b;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    .seg-btn.active-te {
+      background: rgba(249, 115, 22, 0.18);
+      border-color: #f97316;
+      color: #fdba74;
+    }
+    .seg-btn.active-tm {
+      background: rgba(236, 72, 153, 0.18);
+      border-color: #ec4899;
+      color: #f9a8d4;
+    }
+    .seg-btn.active-dual {
+      background: rgba(45, 212, 191, 0.18);
+      border-color: #2dd4bf;
+      color: #5eead4;
+    }
+
+    /* Sliders */
+    .slider-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin-bottom: 4px;
+    }
+    .mono-val {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #fbbf24;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #38bdf8;
+      cursor: pointer;
+      margin: 2px 0;
+    }
+    .preset-mini-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 3px;
+      gap: 2px;
+    }
+    .mini-link {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      cursor: pointer;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+    .mini-link:hover {
+      color: #ffffff;
+      background: #1e293b;
+    }
+
+    /* Checkboxes */
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .toggle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+    }
+    .toggle-item:hover { color: #ffffff; }
+    .toggle-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+    .toggle-item input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: #38bdf8;
+      cursor: pointer;
+    }
+
+    /* Power Split Metrics */
+    .metric-block { margin-bottom: 8px; }
+    .metric-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      margin-bottom: 3px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .bar-track {
+      width: 100%;
+      height: 6px;
+      background: #0b1120;
+      border-radius: 4px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.08s linear;
+    }
+    .loss-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 7px;
+      border-top: 1px solid #1e293b;
+      font-size: 11px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .sub-divider {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #1e293b;
+    }
+    .sub-indent {
+      margin-top: 8px;
+      padding: 8px;
+      background: rgba(11, 17, 32, 0.55);
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+    }
+    .compare-box {
+      margin-top: 9px;
+      padding: 8px 9px;
+      background: rgba(11, 17, 32, 0.72);
+      border: 1px solid #263554;
+      border-radius: 8px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .compare-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Buttons */
+    .btn-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .ctrl-btn {
+      background: #16223a;
+      border: 1px solid #263554;
+      color: #cbd5e1;
+      padding: 7px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .ctrl-btn:hover {
+      background: #1e2f52;
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+    .ctrl-btn.primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    .ctrl-btn.primary:hover { background: #0369a1; }
+
+    .hidden { display: none !important; }
+
+    /* Right 3D Viewport */
+    .viewport {
+      flex: 1;
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      background: radial-gradient(circle at 50% 45%, #131f38 0%, #0b1120 75%);
+      overflow: hidden;
+    }
+
+    #simCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+    #simCanvas:active { cursor: grabbing; }
+
+    .legend-overlay {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(51, 65, 85, 0.85);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 11px;
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 172px;
+    }
+    .legend-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #94a3b8;
+      margin-bottom: 2px;
+    }
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #e2e8f0;
+    }
+    .legend-line {
+      width: 14px;
+      height: 3px;
+      border-radius: 2px;
+      display: inline-block;
+    }
+
+    .hint-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(51, 65, 85, 0.75);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 11px;
+      color: #94a3b8;
+      pointer-events: none;
+    }
+
+    .info-banner {
+      position: absolute;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      max-width: 820px;
+      margin: 0 auto;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      border-radius: 10px;
+      padding: 10px 14px;
+      pointer-events: none;
+      backdrop-filter: blur(6px);
+    }
+    .banner-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .banner-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .banner-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .banner-text {
+      font-size: 12px;
+      line-height: 1.45;
+      color: #cbd5e1;
+      margin: 0;
+    }
+
+    @media (max-width: 780px) {
+      .app-shell { flex-direction: column-reverse; }
+      .sidebar {
+        width: 100%;
+        height: 48%;
+        border-right: none;
+        border-top: 1px solid #1e293b;
+      }
+      .viewport { height: 52%; }
+      .hint-badge { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand-header">
+        <a class="back-link" href="../index.html">&larr; All Visualizers</a>
+        <h1 class="brand-title">TE &amp; TM Waveguide Polarization</h1>
+        <p class="brand-sub">500 nm &times; 220 nm rectangular waveguide (&lambda;<sub>0</sub> = 1.55 &mu;m)</p>
+      </div>
+
+      <!-- SECTION 1: MODES -->
+      <div>
+        <div class="section-label">Waveguide Modes</div>
+        <div class="mode-list">
+          <button class="mode-btn" data-mode="te">
+            <span>1. TE Mode (Horizontal E)</span>
+            <span class="mode-pill" style="background:#f97316;"></span>
+          </button>
+          <button class="mode-btn" data-mode="tm">
+            <span>2. TM Mode (Vertical E)</span>
+            <span class="mode-pill" style="background:#ec4899;"></span>
+          </button>
+          <button class="mode-btn active" data-mode="offangle">
+            <span>3. Off-Angle Input (TE + TM Split)</span>
+            <span class="mode-pill" style="background:#facc15;"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- SECTION 2: POLARIZATION HANDLING (BLACK-BOX COMPONENTS) -->
+      <div>
+        <div class="section-label">Polarization Handling</div>
+        <div class="mode-list">
+          <button class="mode-btn" data-mode="rotator">
+            <span>4. Polarization Rotator (PR)</span>
+            <span class="mode-pill" style="background:#2dd4bf;"></span>
+          </button>
+          <button class="mode-btn" data-mode="pbs">
+            <span>5. Beam Splitter (PBS)</span>
+            <span class="mode-pill" style="background:#818cf8;"></span>
+          </button>
+          <button class="mode-btn" data-mode="psr">
+            <span>6. Splitter + Rotator (PSR)</span>
+            <span class="mode-pill" style="background:#34d399;"></span>
+          </button>
+        </div>
+      </div>
+
+      <!-- CONTEXT PANEL A: ROTATOR DIRECTION (Mode 4) -->
+      <div id="rotatorPanel" class="card hidden">
+        <div class="section-label" style="color:#2dd4bf;">Rotator Conversion</div>
+        <div class="seg-group" id="rotDirGroup">
+          <button class="seg-btn active-te" data-rotdir="tm2te">TM &rarr; TE</button>
+          <button class="seg-btn" data-rotdir="te2tm">TE &rarr; TM</button>
+        </div>
+      </div>
+
+      <!-- CONTEXT PANEL B: OFF-ANGLE INPUT + SPLITTER / PSR CONTROLS (Modes 3, 5, 6) -->
+      <div id="anglePanel" class="card">
+        <div class="section-label" style="color:#facc15;">Input Polarization</div>
+        <div class="slider-row">
+          <span>Input Angle &theta; (from X)</span>
+          <span class="mono-val" id="angleVal">45&deg;</span>
+        </div>
+        <input type="range" id="angleSlider" min="0" max="90" step="0.5" value="45" />
+        <div class="preset-mini-row">
+          <button class="mini-link" data-angle="0">0&deg; (TE)</button>
+          <button class="mini-link" data-angle="30">30&deg;</button>
+          <button class="mini-link" data-angle="45">45&deg;</button>
+          <button class="mini-link" data-angle="90">90&deg; (TM)</button>
+        </div>
+
+        <!-- Mode 3: Target Waveguide (TE-Only vs TM-Only) -->
+        <div id="offAngleWgWrap" class="sub-divider">
+          <div class="section-label">Target Waveguide</div>
+          <div class="seg-group" id="offAngleWgGroup">
+            <button class="seg-btn active-te" data-wg="te">TE-Only</button>
+            <button class="seg-btn" data-wg="tm">TM-Only</button>
+          </div>
+
+          <div class="toggle-list" style="margin-top:10px;">
+            <label class="toggle-item">
+              <span class="toggle-left"><span class="swatch" style="background:#f97316;"></span>TE Component (E<sub>x</sub>)</span>
+              <input type="checkbox" id="chkTE" checked />
+            </label>
+            <label class="toggle-item">
+              <span class="toggle-left"><span class="swatch" style="background:#ec4899;"></span>TM Component (E<sub>y</sub>)</span>
+              <input type="checkbox" id="chkTM" checked />
+            </label>
+            <label class="toggle-item">
+              <span class="toggle-left"><span class="swatch" style="background:#facc15;"></span>Resultant Field</span>
+              <input type="checkbox" id="chkRes" checked />
+            </label>
+          </div>
+        </div>
+
+        <!-- Mode 5: PBS Output Mode (Dual Default vs Single Filter) + Parallel Unsplit Compare -->
+        <div id="pbsTargetWrap" class="sub-divider hidden">
+          <div class="section-label">PBS Output Configuration</div>
+          <div class="seg-group" id="pbsModeGroup">
+            <button class="seg-btn active-dual" data-pbsmode="dual">Dual (Both)</button>
+            <button class="seg-btn" data-pbsmode="single">Single (Filter)</button>
+          </div>
+
+          <!-- Sub-option only shown in Single (Filter) mode -->
+          <div id="pbsDropWrap" class="sub-indent hidden">
+            <div class="section-label" style="margin-bottom:5px;">Filtered Output</div>
+            <div class="seg-group" id="pbsDropGroup">
+              <button class="seg-btn active-te" data-pbsdrop="tm">Drop TM (Keep TE)</button>
+              <button class="seg-btn" data-pbsdrop="te">Drop TE (Keep TM)</button>
+            </div>
+          </div>
+
+          <!-- Parallel Unsplit Reference Toggle -->
+          <div class="sub-divider">
+            <label class="toggle-item">
+              <span class="toggle-left"><span class="swatch" style="background:#facc15;"></span>Compare: Parallel Unsplit</span>
+              <input type="checkbox" id="chkPbsCompare" />
+            </label>
+
+            <div id="pbsCompareWgWrap" class="sub-indent hidden">
+              <div class="section-label" style="margin-bottom:5px;">Unsplit Reference Waveguide</div>
+              <div class="seg-group" id="pbsCompareWgGroup">
+                <button class="seg-btn active-te" data-comparewg="te">TE-Only</button>
+                <button class="seg-btn" data-comparewg="tm">TM-Only</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mode 6: PSR Target Output Polarization -->
+        <div id="psrTargetWrap" class="sub-divider hidden">
+          <div class="section-label">Output Polarization</div>
+          <div class="seg-group" id="psrTargetGroup">
+            <button class="seg-btn active-te" data-psrtarget="te">All-TE</button>
+            <button class="seg-btn" data-psrtarget="tm">All-TM</button>
+          </div>
+        </div>
+
+        <!-- Live Power & Loss Readout -->
+        <div class="sub-divider">
+          <div class="section-label" id="metricsTitle">Power &amp; Coupling Loss</div>
+          <div class="metric-block">
+            <div class="metric-header">
+              <span id="bar1Label" style="color:#fdba74;">TE Power (cos&sup2;&theta;)</span>
+              <span id="bar1Txt" style="color:#f97316; font-weight:700;">50.0%</span>
+            </div>
+            <div class="bar-track">
+              <div id="bar1Fill" class="bar-fill" style="width:50%; background:#f97316;"></div>
+            </div>
+          </div>
+
+          <div class="metric-block">
+            <div class="metric-header">
+              <span id="bar2Label" style="color:#f9a8d4;">TM Power (sin&sup2;&theta;)</span>
+              <span id="bar2Txt" style="color:#ec4899; font-weight:700;">50.0%</span>
+            </div>
+            <div class="bar-track">
+              <div id="bar2Fill" class="bar-fill" style="width:50%; background:#ec4899;"></div>
+            </div>
+          </div>
+
+          <div class="loss-row" id="totalPowerRow" style="display:none; padding-bottom:6px; border-bottom:1px solid #1e293b; margin-bottom:6px;">
+            <span style="color:#94a3b8;">Total Usable Power:</span>
+            <span id="totalPowerTxt" style="color:#34d399; font-weight:700;">100.0%</span>
+          </div>
+
+          <div class="loss-row">
+            <span id="lossLabel" style="color:#94a3b8;">TE-Only Loss:</span>
+            <span id="rxLossTxt" style="color:#fbbf24; font-weight:700;">-3.01 dB</span>
+          </div>
+
+          <!-- Side-by-Side Unsplit Reference Metrics (Mode 5 when Compare is ON) -->
+          <div id="compareMetricsBox" class="compare-box hidden">
+            <div class="section-label" style="margin:0; color:#facc15;">Unsplit Reference (No PBS)</div>
+            <div class="compare-row">
+              <span id="cmpWgLabel" style="color:#94a3b8;">Direct TE-Only Power:</span>
+              <span id="cmpPowerTxt" style="color:#fbbf24; font-weight:700;">50.0%</span>
+            </div>
+            <div class="compare-row">
+              <span style="color:#94a3b8;">Direct Coupling Loss:</span>
+              <span id="cmpLossTxt" style="color:#fbbf24; font-weight:700;">-3.01 dB</span>
+            </div>
+            <div class="compare-row" id="cmpDeltaRow" style="padding-top:5px; border-top:1px solid #1e293b;">
+              <span style="color:#94a3b8;">Saved by PBS:</span>
+              <span id="cmpDeltaTxt" style="color:#34d399; font-weight:700;">+50.0% power</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Camera Presets -->
+      <div class="card">
+        <div class="section-label">Camera Presets</div>
+        <div class="btn-grid">
+          <button class="ctrl-btn" data-cam="iso">3D Iso</button>
+          <button class="ctrl-btn" data-cam="front">Cross-Section</button>
+          <button class="ctrl-btn" data-cam="top">Top View</button>
+          <button class="ctrl-btn" data-cam="side">Side View</button>
+        </div>
+      </div>
+
+      <!-- Playback & Display -->
+      <div class="card">
+        <div class="section-label">Playback &amp; Display</div>
+        <div style="display:flex; gap:8px; align-items:center; margin-bottom:8px;">
+          <button id="playPauseBtn" class="ctrl-btn primary" style="flex:1;">Pause</button>
+          <span id="speedVal" class="mono-val" style="min-width:36px; text-align:right;">1.0x</span>
+        </div>
+        <input type="range" id="speedSlider" min="0.2" max="2.5" step="0.1" value="1.0" />
+
+        <div class="toggle-list" id="displayTogglesWrap" style="margin-top:9px; padding-top:9px; border-top:1px solid #1e293b;">
+          <label class="toggle-item" id="claddingRow">
+            <span class="toggle-left"><span class="swatch" style="background:#64748b;"></span>Show Cladding Outline</span>
+            <input type="checkbox" id="chkCladding" checked />
+          </label>
+        </div>
+      </div>
+    </aside>
+
+    <main class="viewport" id="viewport">
+      <canvas id="simCanvas"></canvas>
+
+      <div class="hint-badge">Drag to orbit &bull; Scroll to zoom</div>
+
+      <div class="legend-overlay">
+        <div class="legend-title">Legend</div>
+        <div class="legend-row"><span class="legend-line" style="background:#f97316;"></span>TE E-Field (X)</div>
+        <div class="legend-row"><span class="legend-line" style="background:#ec4899;"></span>TM E-Field (Y)</div>
+        <div class="legend-row"><span class="legend-line" style="background:#facc15;"></span>Input / Resultant E</div>
+        <div class="legend-row"><span class="legend-line" style="background:#2dd4bf;"></span>Rotator / Transition</div>
+        <div class="legend-row"><span class="legend-line" style="background:#818cf8;"></span>Splitter Block (PBS)</div>
+      </div>
+
+      <div class="info-banner">
+        <div class="banner-top">
+          <span class="banner-title" id="bannerTitle"></span>
+          <span class="banner-tag" id="bannerTag"></span>
+        </div>
+        <p class="banner-text" id="bannerText"></p>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const viewport = document.getElementById('viewport');
+      const canvas = document.getElementById('simCanvas');
+      const ctx = canvas.getContext('2d');
+
+      let width = 800;
+      let height = 600;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      function resizeCanvas() {
+        const rect = viewport.getBoundingClientRect();
+        width = Math.max(100, rect.width);
+        height = Math.max(100, rect.height);
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      if (typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(resizeCanvas).observe(viewport);
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      // Geometry Constants
+      const WG_W = 1.2;
+      const WG_H = 0.52;
+      const WG_W_DUAL = 0.85;
+      const WG_H_DUAL = 0.39;
+      const ARM_X = 2.05;
+      const Z_MIN = -5.8;
+      const Z_MAX = 5.8;
+
+      const K_TE = 2.05;
+      const K_TM = 1.46;
+      const K_FIBER = 1.60;
+
+      const state = {
+        mode: 'offangle',    // 'te' | 'tm' | 'offangle' | 'rotator' | 'pbs' | 'psr'
+        playing: true,
+        speed: 1.0,
+        phase: 0,
+        angleDeg: 45,
+        offAngleWg: 'te',    // 'te' | 'tm'
+        rotDir: 'tm2te',     // 'tm2te' | 'te2tm'
+        pbsMode: 'dual',     // 'dual' (default) | 'single'
+        pbsDrop: 'tm',       // 'tm' (keep TE) | 'te' (keep TM)
+        pbsCompare: false,   // parallel unsplit direct waveguide comparison
+        pbsCompareWg: 'te',  // 'te' | 'tm'
+        psrTarget: 'te',     // 'te' | 'tm'
+        showTE: true,
+        showTM: true,
+        showRes: true,
+        showCladding: true
+      };
+
+      // Camera & Orbit
+      const cam = {
+        yaw: 0.72,
+        pitch: 0.36,
+        dist: 14.5,
+        targetYaw: 0.72,
+        targetPitch: 0.36,
+        targetDist: 14.5
+      };
+
+      function getLayoutProfile() {
+        if (state.mode === 'pbs' && state.pbsCompare) return 'compare';
+        if (state.mode === 'pbs' || state.mode === 'psr') return 'dual';
+        return 'single';
+      }
+
+      function getCamPresets() {
+        const prof = getLayoutProfile();
+        if (prof === 'compare') {
+          return {
+            iso:   { yaw: 0.42, pitch: 0.48, dist: 20.5 },
+            front: { yaw: 0.0,  pitch: 0.0,  dist: 17.5 },
+            top:   { yaw: 0.0,  pitch: 1.48, dist: 20.0 },
+            side:  { yaw: 1.57, pitch: 0.02, dist: 16.5 }
+          };
+        }
+        if (prof === 'dual') {
+          return {
+            iso:   { yaw: 0.58, pitch: 0.44, dist: 17.0 },
+            front: { yaw: 0.0,  pitch: 0.0,  dist: 13.5 },
+            top:   { yaw: 0.0,  pitch: 1.48, dist: 17.8 },
+            side:  { yaw: 1.57, pitch: 0.02, dist: 15.0 }
+          };
+        }
+        return {
+          iso:   { yaw: 0.72, pitch: 0.36, dist: 14.5 },
+          front: { yaw: 0.0,  pitch: 0.0,  dist: 11.5 },
+          top:   { yaw: 0.0,  pitch: 1.48, dist: 15.2 },
+          side:  { yaw: 1.57, pitch: 0.02, dist: 14.5 }
+        };
+      }
+
+      let isDragging = false;
+      let lastX = 0;
+      let lastY = 0;
+
+      function startDrag(x, y) { isDragging = true; lastX = x; lastY = y; }
+      function moveDrag(x, y) {
+        if (!isDragging) return;
+        const dx = x - lastX;
+        const dy = y - lastY;
+        lastX = x;
+        lastY = y;
+        cam.targetYaw -= dx * 0.008;
+        cam.targetPitch = Math.max(-1.50, Math.min(1.50, cam.targetPitch + dy * 0.008));
+        cam.yaw = cam.targetYaw;
+        cam.pitch = cam.targetPitch;
+      }
+      function endDrag() { isDragging = false; }
+
+      canvas.addEventListener('mousedown', (e) => startDrag(e.clientX, e.clientY));
+      window.addEventListener('mousemove', (e) => moveDrag(e.clientX, e.clientY));
+      window.addEventListener('mouseup', endDrag);
+
+      canvas.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      canvas.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 1) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      canvas.addEventListener('touchend', endDrag);
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        cam.targetDist = Math.max(6.5, Math.min(32, cam.targetDist + e.deltaY * 0.012));
+      }, { passive: false });
+
+      // 3D Projection
+      let camBasis = null;
+
+      function updateCameraBasis() {
+        cam.yaw += (cam.targetYaw - cam.yaw) * 0.12;
+        cam.pitch += (cam.targetPitch - cam.pitch) * 0.12;
+        cam.dist += (cam.targetDist - cam.dist) * 0.12;
+
+        const cp = Math.cos(cam.pitch);
+        const sp = Math.sin(cam.pitch);
+        const cy = Math.cos(cam.yaw);
+        const sy = Math.sin(cam.yaw);
+
+        const cx = cam.dist * cp * sy;
+        const cyPos = cam.dist * sp;
+        const cz = cam.dist * cp * cy;
+
+        const invLen = 1 / Math.hypot(cx, cyPos, cz);
+        const fx = -cx * invLen;
+        const fy = -cyPos * invLen;
+        const fz = -cz * invLen;
+
+        let rx = -fz;
+        let ry = 0;
+        let rz = fx;
+        const rLen = Math.hypot(rx, rz) || 1;
+        rx /= rLen;
+        rz /= rLen;
+
+        const ux = ry * fz - rz * fy;
+        const uy = rz * fx - rx * fz;
+        const uz = rx * fy - ry * fx;
+
+        camBasis = {
+          cx, cy: cyPos, cz,
+          fx, fy, fz,
+          rx, ry, rz,
+          ux, uy, uz,
+          fov: Math.min(width, height) * 1.05
+        };
+      }
+
+      function project(x, y, z) {
+        const b = camBasis;
+        const dx = x - b.cx;
+        const dy = y - b.cy;
+        const dz = z - b.cz;
+
+        const vx = dx * b.rx + dy * b.ry + dz * b.rz;
+        const vy = dx * b.ux + dy * b.uy + dz * b.uz;
+        const vz = dx * b.fx + dy * b.fy + dz * b.fz;
+
+        if (vz <= 0.4) return null;
+        const scale = b.fov / vz;
+        return {
+          x: width * 0.5 + vx * scale,
+          y: height * 0.5 - vy * scale,
+          z: vz,
+          scale
+        };
+      }
+
+      function fillRoundedRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+        c.fill();
+      }
+
+      function drawLine3D(p1, p2, color, lineWidth, dash) {
+        const a = project(p1[0], p1[1], p1[2]);
+        const b = project(p2[0], p2[1], p2[2]);
+        if (!a || !b) return;
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = lineWidth;
+        if (dash) ctx.setLineDash(dash);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawQuad3D(pts, fillColor, strokeColor, lineWidth) {
+        const proj = pts.map((p) => project(p[0], p[1], p[2]));
+        if (proj.some((p) => !p)) return;
+        ctx.beginPath();
+        ctx.moveTo(proj[0].x, proj[0].y);
+        for (let i = 1; i < proj.length; i++) ctx.lineTo(proj[i].x, proj[i].y);
+        ctx.closePath();
+        if (fillColor) {
+          ctx.fillStyle = fillColor;
+          ctx.fill();
+        }
+        if (strokeColor) {
+          ctx.strokeStyle = strokeColor;
+          ctx.lineWidth = lineWidth || 1;
+          ctx.stroke();
+        }
+      }
+
+      function drawArrow3D(origin, tip, color, lineWidth) {
+        const a = project(origin[0], origin[1], origin[2]);
+        const b = project(tip[0], tip[1], tip[2]);
+        if (!a || !b) return;
+        const dx = b.x - a.x;
+        const dy = b.y - a.y;
+        const len = Math.hypot(dx, dy);
+        if (len < 1.4) return;
+
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+
+        const headLen = Math.min(7.2, Math.max(3.2, len * 0.28));
+        const angle = Math.atan2(dy, dx);
+        ctx.beginPath();
+        ctx.moveTo(b.x, b.y);
+        ctx.lineTo(b.x - headLen * Math.cos(angle - 0.45), b.y - headLen * Math.sin(angle - 0.45));
+        ctx.lineTo(b.x - headLen * Math.cos(angle + 0.45), b.y - headLen * Math.sin(angle + 0.45));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawLabel3D(pos, text, color, bg) {
+        const p = project(pos[0], pos[1], pos[2]);
+        if (!p) return;
+        ctx.save();
+        ctx.font = '600 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+        const tw = ctx.measureText(text).width;
+        if (bg) {
+          ctx.fillStyle = bg;
+          fillRoundedRect(ctx, p.x - tw / 2 - 6, p.y - 9, tw + 12, 18, 5);
+        }
+        ctx.fillStyle = color;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, p.x, p.y);
+        ctx.restore();
+      }
+
+      function queueBox(queue, x0, x1, y0, y1, z0, z1, fill, stroke, lineWidth) {
+        const faces = [
+          [[x0, y0, z0], [x1, y0, z0], [x1, y1, z0], [x0, y1, z0]],
+          [[x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]],
+          [[x0, y1, z0], [x1, y1, z0], [x1, y1, z1], [x0, y1, z1]],
+          [[x0, y0, z0], [x1, y0, z0], [x1, y0, z1], [x0, y0, z1]],
+          [[x0, y0, z0], [x0, y1, z0], [x0, y1, z1], [x0, y0, z1]],
+          [[x1, y0, z0], [x1, y1, z0], [x1, y1, z1], [x1, y0, z1]]
+        ];
+        for (const f of faces) {
+          let sumZ = 0;
+          let valid = true;
+          for (const v of f) {
+            const pr = project(v[0], v[1], v[2]);
+            if (!pr) { valid = false; break; }
+            sumZ += pr.z;
+          }
+          if (valid) {
+            queue.push({
+              depth: sumZ / 4,
+              draw: () => drawQuad3D(f, fill, stroke, lineWidth)
+            });
+          }
+        }
+      }
+
+      function queueCylinderAt(queue, cx, r, z0, z1, segs) {
+        for (let i = 0; i < segs; i++) {
+          const a0 = (i / segs) * Math.PI * 2;
+          const a1 = ((i + 1) / segs) * Math.PI * 2;
+          const p0 = [cx + r * Math.cos(a0), r * Math.sin(a0), z0];
+          const p1 = [cx + r * Math.cos(a1), r * Math.sin(a1), z0];
+          const p2 = [cx + r * Math.cos(a1), r * Math.sin(a1), z1];
+          const p3 = [cx + r * Math.cos(a0), r * Math.sin(a0), z1];
+          const pr = project((p0[0] + p2[0]) * 0.5, (p0[1] + p2[1]) * 0.5, (z0 + z1) * 0.5);
+          if (pr) {
+            queue.push({
+              depth: pr.z,
+              draw: () => drawQuad3D([p0, p1, p2, p3], 'rgba(148, 163, 184, 0.035)', i % 5 === 0 ? 'rgba(148, 163, 184, 0.2)' : null, 1)
+            });
+          }
+        }
+      }
+
+      function pushArrow(queue, origin, tip, color, lw) {
+        const pr = project((origin[0] + tip[0]) * 0.5, (origin[1] + tip[1]) * 0.5, origin[2]);
+        if (!pr) return;
+        queue.push({ depth: pr.z, draw: () => drawArrow3D(origin, tip, color, lw) });
+      }
+
+      function pushCurve(queue, points, color, lw, dash) {
+        for (let i = 0; i < points.length - 1; i++) {
+          const a = points[i];
+          const b = points[i + 1];
+          const pr = project((a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5, (a[2] + b[2]) * 0.5);
+          if (!pr) continue;
+          queue.push({ depth: pr.z, draw: () => drawLine3D(a, b, color, lw, dash) });
+        }
+      }
+
+      // Render a pure TE or TM wave centered along (cx, 0, z)
+      function queueBranchWave(queue, cx, zStart, zEnd, polType, amp, kVal, active, dropZ) {
+        if (Math.abs(amp) < 0.01) return;
+        const samples = 56;
+        const arrows = 18;
+        const isTE = polType === 'te';
+        const colMain = isTE ? '#f97316' : '#ec4899';
+        const colDim  = isTE ? 'rgba(249, 115, 22, 0.28)' : 'rgba(236, 72, 153, 0.28)';
+
+        function atten(z) {
+          if (active || dropZ === null || z <= dropZ) return 1.0;
+          return Math.exp(-(z - dropZ) * 1.15);
+        }
+
+        const pts = [];
+        for (let i = 0; i < samples; i++) {
+          const z = zStart + (i / (samples - 1)) * (zEnd - zStart);
+          const s = Math.sin(kVal * z - state.phase) * amp * atten(z);
+          pts.push(isTE ? [cx + s, 0, z] : [cx, s, z]);
+        }
+
+        if (active || dropZ === null) {
+          pushCurve(queue, pts, colMain, 2.2);
+        } else {
+          const ptsPre = pts.filter((p) => p[2] <= dropZ);
+          const ptsPost = pts.filter((p) => p[2] >= dropZ);
+          if (ptsPre.length > 1) pushCurve(queue, ptsPre, colMain, 2.2);
+          if (ptsPost.length > 1) pushCurve(queue, ptsPost, colDim, 1.5, [3, 3]);
+        }
+
+        for (let i = 0; i < arrows; i++) {
+          const z = zStart + ((i + 0.5) / arrows) * (zEnd - zStart);
+          const a = atten(z);
+          if (a < 0.12) continue;
+          const s = Math.sin(kVal * z - state.phase) * amp * a;
+          const col = (!active && dropZ !== null && z > dropZ) ? colDim : colMain;
+          pushArrow(queue, [cx, 0, z], isTE ? [cx + s, 0, z] : [cx, s, z], col, 1.6);
+        }
+      }
+
+      // Render a rotating wave along (cx, 0, z) across [zRot0, zRot1]
+      function queueRotatingBranch(queue, cx, zStart, zEnd, zRot0, zRot1, fromPol, amp) {
+        if (Math.abs(amp) < 0.01) return;
+        const samples = 72;
+        const arrows = 22;
+        const kMid = 1.75;
+
+        function fieldAt(z) {
+          let u = (z - zRot0) / (zRot1 - zRot0);
+          u = Math.max(0, Math.min(1, u));
+          const smooth = u * u * (3 - 2 * u);
+          const theta = fromPol === 'tm' ? (1 - smooth) * (Math.PI / 2) : smooth * (Math.PI / 2);
+          const s = Math.sin(kMid * z - state.phase) * amp;
+          return {
+            ex: Math.cos(theta) * s,
+            ey: Math.sin(theta) * s,
+            smooth
+          };
+        }
+
+        const ptsPre = [], ptsMid = [], ptsPost = [];
+        for (let i = 0; i < samples; i++) {
+          const z = zStart + (i / (samples - 1)) * (zEnd - zStart);
+          const f = fieldAt(z);
+          const pt = [cx + f.ex, f.ey, z];
+          if (z <= zRot0) ptsPre.push(pt);
+          if (z >= zRot0 && z <= zRot1) ptsMid.push(pt);
+          if (z >= zRot1) ptsPost.push(pt);
+        }
+
+        const colIn = fromPol === 'tm' ? '#ec4899' : '#f97316';
+        const colOut = fromPol === 'tm' ? '#f97316' : '#ec4899';
+        if (ptsPre.length > 1) pushCurve(queue, ptsPre, colIn, 2.2);
+        if (ptsMid.length > 1) pushCurve(queue, ptsMid, '#2dd4bf', 2.3);
+        if (ptsPost.length > 1) pushCurve(queue, ptsPost, colOut, 2.2);
+
+        for (let i = 0; i < arrows; i++) {
+          const z = zStart + ((i + 0.5) / arrows) * (zEnd - zStart);
+          const f = fieldAt(z);
+          const col = z < zRot0 ? colIn : (z > zRot1 ? colOut : '#2dd4bf');
+          pushArrow(queue, [cx, 0, z], [cx + f.ex, f.ey, z], col, 1.6);
+        }
+      }
+
+      // Main 3D Render Loop
+      let lastTime = performance.now();
+
+      function render(now) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        if (state.playing) {
+          state.phase += dt * 3.4 * state.speed;
+        }
+
+        updateCameraBasis();
+        ctx.clearRect(0, 0, width, height);
+
+        const queue = [];
+        const mode = state.mode;
+        const isDual = mode === 'pbs' || mode === 'psr';
+
+        // Coordinate Axes
+        if (!isDual) {
+          drawLine3D([-2.5, 0, 0], [2.5, 0, 0], 'rgba(249, 115, 22, 0.3)', 1.2, [4, 4]);
+          drawLine3D([0, -1.65, 0], [0, 1.65, 0], 'rgba(236, 72, 153, 0.3)', 1.2, [4, 4]);
+          drawLine3D([0, 0, Z_MIN - 0.5], [0, 0, Z_MAX + 0.7], 'rgba(148, 163, 184, 0.3)', 1.2);
+          drawLabel3D([2.85, 0, 0], 'X (TE)', '#fb923c');
+          drawLabel3D([0, 1.9, 0], 'Y (TM)', '#f472b6');
+          drawLabel3D([0, 0, Z_MAX + 1.0], 'Z (Prop)', '#94a3b8');
+        } else {
+          drawLabel3D([0, 0, Z_MAX + 0.95], 'Z (Prop)', '#94a3b8');
+        }
+
+        const numArrows = 44;
+        const zStep = (Z_MAX - Z_MIN) / (numArrows - 1);
+        const curveSamples = 115;
+
+        // =====================================================
+        // MODE 1: PURE TE
+        // =====================================================
+        if (mode === 'te') {
+          if (state.showCladding) {
+            queueBox(queue, -2.0, 2.0, -1.3, 1.3, Z_MIN, Z_MAX, null, 'rgba(100, 116, 139, 0.2)', 1);
+          }
+          queueBox(queue, -WG_W, WG_W, -WG_H, WG_H, Z_MIN, Z_MAX, 'rgba(56, 189, 248, 0.08)', 'rgba(56, 189, 248, 0.55)', 1.25);
+
+          const ePts = [];
+          for (let i = 0; i < curveSamples; i++) {
+            const z = Z_MIN + (i / (curveSamples - 1)) * (Z_MAX - Z_MIN);
+            const s = Math.sin(K_TE * z - state.phase);
+            ePts.push([0.98 * s, 0, z]);
+          }
+          pushCurve(queue, ePts, '#f97316', 2.4);
+
+          for (let i = 0; i < numArrows; i++) {
+            const z = Z_MIN + i * zStep;
+            const s = Math.sin(K_TE * z - state.phase);
+            pushArrow(queue, [0, 0, z], [0.98 * s, 0, z], '#f97316', 1.8);
+          }
+        }
+
+        // =====================================================
+        // MODE 2: PURE TM
+        // =====================================================
+        else if (mode === 'tm') {
+          if (state.showCladding) {
+            queueBox(queue, -2.0, 2.0, -1.3, 1.3, Z_MIN, Z_MAX, null, 'rgba(100, 116, 139, 0.2)', 1);
+          }
+          queueBox(queue, -WG_W, WG_W, -WG_H, WG_H, Z_MIN, Z_MAX, 'rgba(56, 189, 248, 0.08)', 'rgba(56, 189, 248, 0.55)', 1.25);
+
+          const ePts = [];
+          for (let i = 0; i < curveSamples; i++) {
+            const z = Z_MIN + (i / (curveSamples - 1)) * (Z_MAX - Z_MIN);
+            const s = Math.sin(K_TM * z - state.phase);
+            ePts.push([0, 0.94 * s, z]);
+          }
+          pushCurve(queue, ePts, '#ec4899', 2.4);
+
+          for (let i = 0; i < numArrows; i++) {
+            const z = Z_MIN + i * zStep;
+            const s = Math.sin(K_TM * z - state.phase);
+            pushArrow(queue, [0, 0, z], [0, 0.94 * s, z], '#ec4899', 1.8);
+          }
+        }
+
+        // =====================================================
+        // MODE 3: OFF-ANGLE INPUT (TE-Only OR TM-Only Waveguide)
+        // =====================================================
+        else if (mode === 'offangle') {
+          const isTEWg = state.offAngleWg === 'te';
+          if (state.showCladding) {
+            queueBox(queue, -2.0, 2.0, -1.3, 1.3, 0, Z_MAX, null, 'rgba(100, 116, 139, 0.2)', 1);
+          }
+
+          const coreStroke = isTEWg ? 'rgba(249, 115, 22, 0.65)' : 'rgba(236, 72, 153, 0.65)';
+          const coreFill   = isTEWg ? 'rgba(249, 115, 22, 0.06)' : 'rgba(236, 72, 153, 0.06)';
+          queueBox(queue, -WG_W, WG_W, -WG_H, WG_H, 0, Z_MAX, coreFill, coreStroke, 1.35);
+
+          queueCylinderAt(queue, 0, 1.18, Z_MIN, 0, 20);
+
+          const facetPts = [[-1.95, -1.3, 0], [1.95, -1.3, 0], [1.95, 1.3, 0], [-1.95, 1.3, 0]];
+          const fPr = project(0, 0, 0);
+          if (fPr) {
+            queue.push({
+              depth: fPr.z,
+              draw: () => drawQuad3D(facetPts, 'rgba(56, 189, 248, 0.13)', 'rgba(125, 211, 252, 0.85)', 1.8)
+            });
+          }
+
+          const theta = (state.angleDeg * Math.PI) / 180;
+          const cosT = Math.cos(theta);
+          const sinT = Math.sin(theta);
+          const halfSamples = 60;
+
+          const fiberPts = [];
+          for (let i = 0; i < halfSamples; i++) {
+            const z = Z_MIN + (i / (halfSamples - 1)) * (0 - Z_MIN);
+            const s = Math.sin(K_FIBER * z - state.phase);
+            fiberPts.push([0.98 * cosT * s, 0.94 * sinT * s, z]);
+          }
+          pushCurve(queue, fiberPts, '#facc15', 2.5);
+
+          const tePts = [], tmPts = [], resPts = [];
+          for (let i = 0; i < halfSamples; i++) {
+            const z = (i / (halfSamples - 1)) * Z_MAX;
+            const teDecay = isTEWg ? 1.0 : Math.exp(-z * 0.45);
+            const tmDecay = isTEWg ? Math.exp(-z * 0.45) : 1.0;
+            const ex = 0.98 * cosT * teDecay * Math.sin(K_TE * z - state.phase);
+            const ey = 0.94 * sinT * tmDecay * Math.sin(K_TM * z - state.phase);
+            tePts.push([ex, 0, z]);
+            tmPts.push([0, ey, z]);
+            resPts.push([ex, ey, z]);
+          }
+
+          if (state.showTE) pushCurve(queue, tePts, isTEWg ? '#f97316' : 'rgba(249, 115, 22, 0.42)', isTEWg ? 2.3 : 1.6, isTEWg ? null : [4, 4]);
+          if (state.showTM) pushCurve(queue, tmPts, !isTEWg ? '#ec4899' : 'rgba(236, 72, 153, 0.42)', !isTEWg ? 2.3 : 1.6, !isTEWg ? null : [4, 4]);
+          if (state.showRes) pushCurve(queue, resPts, 'rgba(250, 204, 21, 0.9)', 2.0);
+
+          for (let i = 0; i < numArrows; i++) {
+            const z = Z_MIN + i * zStep;
+            if (z < 0) {
+              const s = Math.sin(K_FIBER * z - state.phase);
+              pushArrow(queue, [0, 0, z], [0.98 * cosT * s, 0.94 * sinT * s, z], '#facc15', 1.8);
+            } else {
+              const teDecay = isTEWg ? 1.0 : Math.exp(-z * 0.45);
+              const tmDecay = isTEWg ? Math.exp(-z * 0.45) : 1.0;
+              const ex = 0.98 * cosT * teDecay * Math.sin(K_TE * z - state.phase);
+              const ey = 0.94 * sinT * tmDecay * Math.sin(K_TM * z - state.phase);
+              if (state.showTE && Math.abs(cosT) > 0.01 && teDecay > 0.12) {
+                pushArrow(queue, [0, 0, z], [ex, 0, z], isTEWg ? '#f97316' : 'rgba(249, 115, 22, 0.4)', isTEWg ? 1.7 : 1.2);
+              }
+              if (state.showTM && Math.abs(sinT) > 0.01 && tmDecay > 0.12) {
+                pushArrow(queue, [0, 0, z], [0, ey, z], !isTEWg ? '#ec4899' : 'rgba(236, 72, 153, 0.4)', !isTEWg ? 1.7 : 1.2);
+              }
+              if (state.showRes) {
+                pushArrow(queue, [0, 0, z], [ex, ey, z], 'rgba(250, 204, 21, 0.85)', 1.5);
+              }
+            }
+          }
+        }
+
+        // =====================================================
+        // MODE 4: POLARIZATION ROTATOR (TM -> TE or TE -> TM)
+        // =====================================================
+        else if (mode === 'rotator') {
+          const isTM2TE = state.rotDir === 'tm2te';
+          if (state.showCladding) {
+            queueBox(queue, -2.0, 2.0, -1.3, 1.3, Z_MIN, Z_MAX, null, 'rgba(100, 116, 139, 0.2)', 1);
+          }
+          queueBox(queue, -WG_W, WG_W, -WG_H, WG_H, Z_MIN, Z_MAX, 'rgba(56, 189, 248, 0.08)', 'rgba(56, 189, 248, 0.5)', 1.2);
+          queueBox(queue, -WG_W - 0.16, WG_W + 0.16, -WG_H - 0.16, WG_H + 0.16, -2.0, 2.0, 'rgba(45, 212, 191, 0.14)', 'rgba(45, 212, 191, 0.85)', 1.7);
+
+          function rotField(z) {
+            let u = (z + 2.0) / 4.0;
+            u = Math.max(0, Math.min(1, u));
+            const smooth = u * u * (3 - 2 * u);
+            const theta = isTM2TE ? (1 - smooth) * (Math.PI / 2) : smooth * (Math.PI / 2);
+            const s = Math.sin(1.75 * z - state.phase);
+            const ampE = 0.96;
+            return {
+              ex: ampE * Math.cos(theta) * s,
+              ey: ampE * Math.sin(theta) * s,
+              smooth
+            };
+          }
+
+          const ptsPre = [], ptsMid = [], ptsPost = [];
+          for (let i = 0; i < curveSamples; i++) {
+            const z = Z_MIN + (i / (curveSamples - 1)) * (Z_MAX - Z_MIN);
+            const f = rotField(z);
+            const pt = [f.ex, f.ey, z];
+            if (z <= -2.0) ptsPre.push(pt);
+            if (z >= -2.0 && z <= 2.0) ptsMid.push(pt);
+            if (z >= 2.0) ptsPost.push(pt);
+          }
+          const colIn = isTM2TE ? '#ec4899' : '#f97316';
+          const colOut = isTM2TE ? '#f97316' : '#ec4899';
+          pushCurve(queue, ptsPre, colIn, 2.4);
+          pushCurve(queue, ptsMid, '#2dd4bf', 2.4);
+          pushCurve(queue, ptsPost, colOut, 2.4);
+
+          for (let i = 0; i < numArrows; i++) {
+            const z = Z_MIN + i * zStep;
+            const f = rotField(z);
+            const col = z < -2.0 ? colIn : (z > 2.0 ? colOut : '#2dd4bf');
+            pushArrow(queue, [0, 0, z], [f.ex, f.ey, z], col, 1.8);
+          }
+        }
+
+        // =====================================================
+        // MODE 5: POLARIZATION BEAM SPLITTER (PBS) + OPTIONAL PARALLEL UNSPLIT COMPARE
+        // =====================================================
+        else if (mode === 'pbs') {
+          const theta = (state.angleDeg * Math.PI) / 180;
+          const cosT = Math.cos(theta);
+          const sinT = Math.sin(theta);
+
+          const compare = state.pbsCompare;
+          const pbsCenter = compare ? -2.25 : 0.0;
+          const armOffset = compare ? 1.55 : ARM_X;
+          const teX = pbsCenter - armOffset;
+          const tmX = pbsCenter + armOffset;
+          const refX = 3.25;
+          const wgW = compare ? 0.72 : WG_W_DUAL;
+          const wgH = compare ? 0.35 : WG_H_DUAL;
+
+          const pbsZ0 = -1.8;
+          const pbsZ1 = -0.1;
+          const rxZ0  = 3.1;
+
+          // Subtle centerlines
+          drawLine3D([pbsCenter, 0, Z_MIN - 0.3], [pbsCenter, 0, pbsZ0], 'rgba(148, 163, 184, 0.22)', 1.0);
+          drawLine3D([teX, 0, pbsZ1], [teX, 0, Z_MAX + 0.4], 'rgba(148, 163, 184, 0.2)', 1.0, [4, 4]);
+          drawLine3D([tmX, 0, pbsZ1], [tmX, 0, Z_MAX + 0.4], 'rgba(148, 163, 184, 0.2)', 1.0, [4, 4]);
+
+          // PBS Input fiber & wave
+          queueCylinderAt(queue, pbsCenter, 0.96, Z_MIN, pbsZ0, 18);
+
+          const inPts = [];
+          for (let i = 0; i < 40; i++) {
+            const z = Z_MIN + (i / 39) * (pbsZ0 - Z_MIN);
+            const s = Math.sin(K_FIBER * z - state.phase);
+            inPts.push([pbsCenter + 0.80 * cosT * s, 0.80 * sinT * s, z]);
+          }
+          pushCurve(queue, inPts, '#facc15', 2.4);
+          for (let i = 0; i < 12; i++) {
+            const z = Z_MIN + ((i + 0.5) / 12) * (pbsZ0 - Z_MIN);
+            const s = Math.sin(K_FIBER * z - state.phase);
+            pushArrow(queue, [pbsCenter, 0, z], [pbsCenter + 0.80 * cosT * s, 0.80 * sinT * s, z], '#facc15', 1.6);
+          }
+
+          // PBS Black-Box Block
+          queueBox(
+            queue,
+            teX - wgW - 0.14, tmX + wgW + 0.14,
+            -0.76, 0.76,
+            pbsZ0, pbsZ1,
+            'rgba(129, 140, 248, 0.16)',
+            'rgba(129, 140, 248, 0.9)',
+            1.8
+          );
+
+          const teActive = state.pbsMode === 'dual' || state.pbsDrop === 'tm';
+          const tmActive = state.pbsMode === 'dual' || state.pbsDrop === 'te';
+
+          // Port 1 (TE) Waveguide
+          queueBox(
+            queue,
+            teX - wgW, teX + wgW,
+            -wgH, wgH,
+            pbsZ1, Z_MAX,
+            teActive ? 'rgba(249, 115, 22, 0.08)' : 'rgba(100, 116, 139, 0.04)',
+            teActive ? 'rgba(249, 115, 22, 0.62)' : 'rgba(148, 163, 184, 0.25)',
+            1.25
+          );
+
+          // Port 2 (TM) Waveguide
+          queueBox(
+            queue,
+            tmX - wgW, tmX + wgW,
+            -wgH, wgH,
+            pbsZ1, Z_MAX,
+            tmActive ? 'rgba(236, 72, 153, 0.08)' : 'rgba(100, 116, 139, 0.04)',
+            tmActive ? 'rgba(236, 72, 153, 0.62)' : 'rgba(148, 163, 184, 0.25)',
+            1.25
+          );
+
+          // Drop/Filter gate plane on dropped port in Single mode
+          if (!teActive) {
+            const blk = [[teX - wgW - 0.18, -0.7, rxZ0], [teX + wgW + 0.18, -0.7, rxZ0], [teX + wgW + 0.18, 0.7, rxZ0], [teX - wgW - 0.18, 0.7, rxZ0]];
+            const pr = project(teX, 0, rxZ0);
+            if (pr) queue.push({ depth: pr.z, draw: () => drawQuad3D(blk, 'rgba(244, 63, 94, 0.16)', 'rgba(244, 63, 94, 0.85)', 1.8) });
+          }
+          if (!tmActive) {
+            const blk = [[tmX - wgW - 0.18, -0.7, rxZ0], [tmX + wgW + 0.18, -0.7, rxZ0], [tmX + wgW + 0.18, 0.7, rxZ0], [tmX - wgW - 0.18, 0.7, rxZ0]];
+            const pr = project(tmX, 0, rxZ0);
+            if (pr) queue.push({ depth: pr.z, draw: () => drawQuad3D(blk, 'rgba(244, 63, 94, 0.16)', 'rgba(244, 63, 94, 0.85)', 1.8) });
+          }
+
+          // Output Waves on PBS Arms
+          queueBranchWave(queue, teX, pbsZ1, Z_MAX, 'te', 0.80 * cosT, K_TE, teActive, rxZ0);
+          queueBranchWave(queue, tmX, pbsZ1, Z_MAX, 'tm', 0.80 * sinT, K_TM, tmActive, rxZ0);
+
+          // PARALLEL UNSPLIT REFERENCE LANE (when Compare toggle is ON)
+          if (compare) {
+            const refIsTE = state.pbsCompareWg === 'te';
+            const divX = 1.25;
+            drawLine3D([divX, 0, Z_MIN], [divX, 0, Z_MAX], 'rgba(148, 163, 184, 0.28)', 1.2, [6, 6]);
+            drawLine3D([refX, 0, Z_MIN - 0.3], [refX, 0, Z_MAX + 0.4], 'rgba(148, 163, 184, 0.2)', 1.0, [4, 4]);
+
+            // Same Input Fiber feeding directly into an unsplit single-polarization waveguide
+            const facetZ = pbsZ1;
+            queueCylinderAt(queue, refX, 0.96, Z_MIN, facetZ, 18);
+
+            // Direct input wave before facet
+            const refInPts = [];
+            for (let i = 0; i < 48; i++) {
+              const z = Z_MIN + (i / 47) * (facetZ - Z_MIN);
+              const s = Math.sin(K_FIBER * z - state.phase);
+              refInPts.push([refX + 0.80 * cosT * s, 0.80 * sinT * s, z]);
+            }
+            pushCurve(queue, refInPts, '#facc15', 2.4);
+            for (let i = 0; i < 15; i++) {
+              const z = Z_MIN + ((i + 0.5) / 15) * (facetZ - Z_MIN);
+              const s = Math.sin(K_FIBER * z - state.phase);
+              pushArrow(queue, [refX, 0, z], [refX + 0.80 * cosT * s, 0.80 * sinT * s, z], '#facc15', 1.6);
+            }
+
+            // Direct Facet Plane at z = facetZ
+            const fPts = [[refX - wgW - 0.35, -0.82, facetZ], [refX + wgW + 0.35, -0.82, facetZ], [refX + wgW + 0.35, 0.82, facetZ], [refX - wgW - 0.35, 0.82, facetZ]];
+            const fPr = project(refX, 0, facetZ);
+            if (fPr) {
+              queue.push({
+                depth: fPr.z,
+                draw: () => drawQuad3D(fPts, 'rgba(56, 189, 248, 0.12)', 'rgba(125, 211, 252, 0.8)', 1.5)
+              });
+            }
+
+            // Unsplit Single-Polarization Waveguide Core
+            queueBox(
+              queue,
+              refX - wgW, refX + wgW,
+              -wgH, wgH,
+              facetZ, Z_MAX,
+              refIsTE ? 'rgba(249, 115, 22, 0.08)' : 'rgba(236, 72, 153, 0.08)',
+              refIsTE ? 'rgba(249, 115, 22, 0.65)' : 'rgba(236, 72, 153, 0.65)',
+              1.3
+            );
+
+            // Inside Unsplit Waveguide: supported polarization survives, orthogonal polarization decays away
+            const refTePts = [], refTmPts = [];
+            for (let i = 0; i < 56; i++) {
+              const z = facetZ + (i / 55) * (Z_MAX - facetZ);
+              const dz = z - facetZ;
+              const teD = refIsTE ? 1.0 : Math.exp(-dz * 0.55);
+              const tmD = refIsTE ? Math.exp(-dz * 0.55) : 1.0;
+              refTePts.push([refX + 0.80 * cosT * teD * Math.sin(K_TE * z - state.phase), 0, z]);
+              refTmPts.push([refX, 0.80 * sinT * tmD * Math.sin(K_TM * z - state.phase), z]);
+            }
+
+            if (Math.abs(cosT) > 0.01) {
+              pushCurve(queue, refTePts, refIsTE ? '#f97316' : 'rgba(249, 115, 22, 0.35)', refIsTE ? 2.2 : 1.4, refIsTE ? null : [3, 3]);
+            }
+            if (Math.abs(sinT) > 0.01) {
+              pushCurve(queue, refTmPts, !refIsTE ? '#ec4899' : 'rgba(236, 72, 153, 0.35)', !refIsTE ? 2.2 : 1.4, !refIsTE ? null : [3, 3]);
+            }
+
+            for (let i = 0; i < 18; i++) {
+              const z = facetZ + ((i + 0.5) / 18) * (Z_MAX - facetZ);
+              const dz = z - facetZ;
+              const teD = refIsTE ? 1.0 : Math.exp(-dz * 0.55);
+              const tmD = refIsTE ? Math.exp(-dz * 0.55) : 1.0;
+              if (Math.abs(cosT) > 0.01 && teD > 0.14) {
+                const ex = 0.80 * cosT * teD * Math.sin(K_TE * z - state.phase);
+                pushArrow(queue, [refX, 0, z], [refX + ex, 0, z], refIsTE ? '#f97316' : 'rgba(249, 115, 22, 0.35)', refIsTE ? 1.6 : 1.1);
+              }
+              if (Math.abs(sinT) > 0.01 && tmD > 0.14) {
+                const ey = 0.80 * sinT * tmD * Math.sin(K_TM * z - state.phase);
+                pushArrow(queue, [refX, 0, z], [refX, ey, z], !refIsTE ? '#ec4899' : 'rgba(236, 72, 153, 0.35)', !refIsTE ? 1.6 : 1.1);
+              }
+            }
+          }
+        }
+
+        // =====================================================
+        // MODE 6: SPLITTER + ROTATOR (PSR — Polarization Diversity)
+        // =====================================================
+        else if (mode === 'psr') {
+          const theta = (state.angleDeg * Math.PI) / 180;
+          const cosT = Math.cos(theta);
+          const sinT = Math.sin(theta);
+          const targetTE = state.psrTarget === 'te';
+
+          const pbsZ0 = -2.6;
+          const pbsZ1 = -1.1;
+          const rotZ0 = 0.6;
+          const rotZ1 = 2.9;
+
+          drawLine3D([0, 0, Z_MIN - 0.3], [0, 0, pbsZ0], 'rgba(148, 163, 184, 0.22)', 1.0);
+          drawLine3D([-ARM_X, 0, pbsZ1], [-ARM_X, 0, Z_MAX + 0.4], 'rgba(148, 163, 184, 0.2)', 1.0, [4, 4]);
+          drawLine3D([ARM_X, 0, pbsZ1], [ARM_X, 0, Z_MAX + 0.4], 'rgba(148, 163, 184, 0.2)', 1.0, [4, 4]);
+
+          queueCylinderAt(queue, 0, 1.05, Z_MIN, pbsZ0, 18);
+
+          const inPts = [];
+          for (let i = 0; i < 32; i++) {
+            const z = Z_MIN + (i / 31) * (pbsZ0 - Z_MIN);
+            const s = Math.sin(K_FIBER * z - state.phase);
+            inPts.push([0.85 * cosT * s, 0.85 * sinT * s, z]);
+          }
+          pushCurve(queue, inPts, '#facc15', 2.4);
+          for (let i = 0; i < 10; i++) {
+            const z = Z_MIN + ((i + 0.5) / 10) * (pbsZ0 - Z_MIN);
+            const s = Math.sin(K_FIBER * z - state.phase);
+            pushArrow(queue, [0, 0, z], [0.85 * cosT * s, 0.85 * sinT * s, z], '#facc15', 1.7);
+          }
+
+          queueBox(
+            queue,
+            -ARM_X - WG_W_DUAL - 0.15, ARM_X + WG_W_DUAL + 0.15,
+            -0.82, 0.82,
+            pbsZ0, pbsZ1,
+            'rgba(129, 140, 248, 0.16)',
+            'rgba(129, 140, 248, 0.9)',
+            1.8
+          );
+
+          const outStroke = targetTE ? 'rgba(249, 115, 22, 0.6)' : 'rgba(236, 72, 153, 0.6)';
+          const outFill   = targetTE ? 'rgba(249, 115, 22, 0.06)' : 'rgba(236, 72, 153, 0.06)';
+          queueBox(queue, -ARM_X - WG_W_DUAL, -ARM_X + WG_W_DUAL, -WG_H_DUAL, WG_H_DUAL, pbsZ1, Z_MAX, outFill, outStroke, 1.25);
+          queueBox(queue,  ARM_X - WG_W_DUAL,  ARM_X + WG_W_DUAL, -WG_H_DUAL, WG_H_DUAL, pbsZ1, Z_MAX, outFill, outStroke, 1.25);
+
+          const rotArmX = targetTE ? ARM_X : -ARM_X;
+          queueBox(
+            queue,
+            rotArmX - WG_W_DUAL - 0.16, rotArmX + WG_W_DUAL + 0.16,
+            -WG_H_DUAL - 0.16, WG_H_DUAL + 0.16,
+            rotZ0, rotZ1,
+            'rgba(45, 212, 191, 0.16)',
+            'rgba(45, 212, 191, 0.9)',
+            1.7
+          );
+
+          if (targetTE) {
+            queueBranchWave(queue, -ARM_X, pbsZ1, Z_MAX, 'te', 0.85 * cosT, K_TE, true, null);
+            queueRotatingBranch(queue, ARM_X, pbsZ1, Z_MAX, rotZ0, rotZ1, 'tm', 0.85 * sinT);
+          } else {
+            queueRotatingBranch(queue, -ARM_X, pbsZ1, Z_MAX, rotZ0, rotZ1, 'te', 0.85 * cosT);
+            queueBranchWave(queue, ARM_X, pbsZ1, Z_MAX, 'tm', 0.85 * sinT, K_TM, true, null);
+          }
+        }
+
+        // Depth-sort back to front & draw
+        queue.sort((a, b) => b.depth - a.depth);
+        for (let i = 0; i < queue.length; i++) queue[i].draw();
+
+        // Floating 3D Zone Labels
+        if (mode === 'offangle') {
+          const isTEWg = state.offAngleWg === 'te';
+          drawLabel3D([0, 1.5, -2.9], 'INPUT FIBER (θ)', '#facc15', 'rgba(15,23,42,0.86)');
+          drawLabel3D([0, -1.55, 0], 'INPUT FACET', '#7dd3fc', 'rgba(15,23,42,0.88)');
+          drawLabel3D([0, 1.5, 2.9], isTEWg ? 'TE-ONLY WAVEGUIDE' : 'TM-ONLY WAVEGUIDE', isTEWg ? '#fb923c' : '#f472b6', 'rgba(15,23,42,0.86)');
+        } else if (mode === 'rotator') {
+          drawLabel3D([0, 1.28, 0], state.rotDir === 'tm2te' ? 'ROTATOR (TM → TE)' : 'ROTATOR (TE → TM)', '#2dd4bf', 'rgba(15,23,42,0.9)');
+        } else if (mode === 'pbs') {
+          const compare = state.pbsCompare;
+          const pbsCenter = compare ? -2.25 : 0.0;
+          const armOffset = compare ? 1.55 : ARM_X;
+          const teX = pbsCenter - armOffset;
+          const tmX = pbsCenter + armOffset;
+          const refX = 3.25;
+
+          const teActive = state.pbsMode === 'dual' || state.pbsDrop === 'tm';
+          const tmActive = state.pbsMode === 'dual' || state.pbsDrop === 'te';
+          const rad = (state.angleDeg * Math.PI) / 180;
+          const tePct = Math.round(Math.cos(rad) * Math.cos(rad) * 100);
+          const tmPct = Math.round(Math.sin(rad) * Math.sin(rad) * 100);
+
+          drawLabel3D([pbsCenter, 1.32, -3.8], 'INPUT (θ)', '#facc15', 'rgba(15,23,42,0.86)');
+          drawLabel3D([pbsCenter, 1.22, -0.95], 'PBS (SPLITTER)', '#a5b4fc', 'rgba(15,23,42,0.9)');
+          drawLabel3D([teX, 1.12, 4.4], teActive ? `TE → TE WG (${tePct}%)` : 'TE DROPPED', teActive ? '#fb923c' : '#fb7185', 'rgba(15,23,42,0.88)');
+          drawLabel3D([tmX, 1.12, 4.4], tmActive ? `TM → TM WG (${tmPct}%)` : 'TM DROPPED', tmActive ? '#f472b6' : '#fb7185', 'rgba(15,23,42,0.88)');
+
+          if (compare) {
+            const refIsTE = state.pbsCompareWg === 'te';
+            const refFrac = refIsTE ? Math.cos(rad) * Math.cos(rad) : Math.sin(rad) * Math.sin(rad);
+            const refLoss = formatLoss(refFrac);
+            drawLabel3D([refX, 1.32, -3.8], 'UNSPLIT INPUT (θ)', '#facc15', 'rgba(15,23,42,0.86)');
+            drawLabel3D([refX, 1.12, 4.4], `NO PBS: ${refIsTE ? 'TE-ONLY' : 'TM-ONLY'} (${refLoss.txt})`, refLoss.col, 'rgba(15,23,42,0.9)');
+          }
+        } else if (mode === 'psr') {
+          const targetTE = state.psrTarget === 'te';
+          drawLabel3D([0, 1.35, -4.2], 'INPUT (θ)', '#facc15', 'rgba(15,23,42,0.86)');
+          drawLabel3D([0, 1.25, -1.85], 'PBS (SPLITTER)', '#a5b4fc', 'rgba(15,23,42,0.9)');
+          if (targetTE) {
+            drawLabel3D([ARM_X, 1.15, 1.75], 'ROTATOR (TM→TE)', '#2dd4bf', 'rgba(15,23,42,0.9)');
+            drawLabel3D([-ARM_X, 1.1, 4.5], 'OUT 1: TE', '#fb923c', 'rgba(15,23,42,0.88)');
+            drawLabel3D([ ARM_X, 1.1, 4.5], 'OUT 2: TE', '#fb923c', 'rgba(15,23,42,0.88)');
+          } else {
+            drawLabel3D([-ARM_X, 1.15, 1.75], 'ROTATOR (TE→TM)', '#2dd4bf', 'rgba(15,23,42,0.9)');
+            drawLabel3D([-ARM_X, 1.1, 4.5], 'OUT 1: TM', '#f472b6', 'rgba(15,23,42,0.88)');
+            drawLabel3D([ ARM_X, 1.1, 4.5], 'OUT 2: TM', '#f472b6', 'rgba(15,23,42,0.88)');
+          }
+        }
+
+        requestAnimationFrame(render);
+      }
+
+      // =====================================================
+      // UI Wiring & Dynamic Banner / Metrics Updates
+      // =====================================================
+      const modeBtns = document.querySelectorAll('.mode-btn');
+      const rotatorPanel = document.getElementById('rotatorPanel');
+      const anglePanel = document.getElementById('anglePanel');
+      const offAngleWgWrap = document.getElementById('offAngleWgWrap');
+      const pbsTargetWrap = document.getElementById('pbsTargetWrap');
+      const pbsDropWrap = document.getElementById('pbsDropWrap');
+      const pbsCompareWgWrap = document.getElementById('pbsCompareWgWrap');
+      const psrTargetWrap = document.getElementById('psrTargetWrap');
+      const displayTogglesWrap = document.getElementById('displayTogglesWrap');
+
+      const bannerTitle = document.getElementById('bannerTitle');
+      const bannerTag = document.getElementById('bannerTag');
+      const bannerText = document.getElementById('bannerText');
+
+      const angleSlider = document.getElementById('angleSlider');
+      const angleVal = document.getElementById('angleVal');
+      const metricsTitle = document.getElementById('metricsTitle');
+      const bar1Label = document.getElementById('bar1Label');
+      const bar1Txt = document.getElementById('bar1Txt');
+      const bar1Fill = document.getElementById('bar1Fill');
+      const bar2Label = document.getElementById('bar2Label');
+      const bar2Txt = document.getElementById('bar2Txt');
+      const bar2Fill = document.getElementById('bar2Fill');
+      const totalPowerRow = document.getElementById('totalPowerRow');
+      const totalPowerTxt = document.getElementById('totalPowerTxt');
+      const lossLabel = document.getElementById('lossLabel');
+      const rxLossTxt = document.getElementById('rxLossTxt');
+
+      const compareMetricsBox = document.getElementById('compareMetricsBox');
+      const cmpWgLabel = document.getElementById('cmpWgLabel');
+      const cmpPowerTxt = document.getElementById('cmpPowerTxt');
+      const cmpLossTxt = document.getElementById('cmpLossTxt');
+      const cmpDeltaRow = document.getElementById('cmpDeltaRow');
+      const cmpDeltaTxt = document.getElementById('cmpDeltaTxt');
+
+      function formatLoss(frac) {
+        if (frac <= 0.0001) return { txt: '∞ dB (0%)', col: '#f43f5e' };
+        if (frac >= 0.9999) return { txt: '0.00 dB', col: '#34d399' };
+        const db = 10 * Math.log10(frac);
+        return { txt: `${db.toFixed(2)} dB`, col: '#fbbf24' };
+      }
+
+      function updateBanner() {
+        const m = state.mode;
+        if (m === 'te') {
+          bannerTitle.textContent = '1. TE Mode (Transverse Electric — Horizontal)';
+          bannerTag.textContent = 'n_eff ≈ 2.45';
+          bannerText.textContent = 'The electric field oscillates horizontally along X. Because the rectangular core is wide (500 nm), the TE mode stays tightly confined inside the core.';
+        } else if (m === 'tm') {
+          bannerTitle.textContent = '2. TM Mode (Transverse Magnetic — Vertical)';
+          bannerTag.textContent = 'n_eff ≈ 1.75';
+          bannerText.textContent = 'The electric field oscillates vertically along Y. Because the core is thin (220 nm), more of the field spills past the top and bottom walls into the cladding.';
+        } else if (m === 'offangle') {
+          const isTE = state.offAngleWg === 'te';
+          bannerTitle.textContent = `3. Off-Angle Input → ${isTE ? 'TE-Only' : 'TM-Only'} Waveguide`;
+          bannerTag.textContent = isTE ? 'Accepts TE (cos²θ)' : 'Accepts TM (sin²θ)';
+          bannerText.textContent = isTE
+            ? 'A linear wave arriving at angle θ splits at the facet into TE (cos θ) and TM (sin θ). In a TE-only waveguide, the orthogonal TM power is rejected and lost as coupling loss.'
+            : 'A linear wave arriving at angle θ splits at the facet into TE (cos θ) and TM (sin θ). In a TM-only waveguide, the orthogonal TE power is rejected and lost as coupling loss.';
+        } else if (m === 'rotator') {
+          const isTM2TE = state.rotDir === 'tm2te';
+          bannerTitle.textContent = `4. Polarization Rotator (${isTM2TE ? 'TM → TE' : 'TE → TM'})`;
+          bannerTag.textContent = 'Black-Box Component';
+          bannerText.textContent = isTM2TE
+            ? 'An on-chip Polarization Rotator converts incoming vertical TM light smoothly into horizontal TE light (90° rotation) without discarding optical power.'
+            : 'In reverse orientation, a Polarization Rotator converts incoming horizontal TE light smoothly into vertical TM light (90° rotation).';
+        } else if (m === 'pbs') {
+          if (state.pbsMode === 'dual') {
+            bannerTitle.textContent = state.pbsCompare
+              ? '5. Beam Splitter (Dual) vs. Unsplit Waveguide'
+              : '5. Polarization Beam Splitter (PBS — Dual Output)';
+            bannerTag.textContent = '0.00 dB Split Loss';
+            bannerText.textContent = state.pbsCompare
+              ? `Compare both paths at angle θ: the PBS routes TE into a TE waveguide and TM into a TM waveguide (100% preserved), while feeding the same unsplit input straight into a ${state.pbsCompareWg.toUpperCase()}-only waveguide discards the orthogonal component.`
+              : 'The PBS separates incoming off-angle light into dedicated TE and TM waveguides so each polarization propagates in a matched channel with zero polarization loss.';
+          } else {
+            const kept = state.pbsDrop === 'tm' ? 'TE' : 'TM';
+            const dropped = state.pbsDrop === 'tm' ? 'TM' : 'TE';
+            bannerTitle.textContent = `5. PBS as Single-Pol Filter (Drop ${dropped}, Keep ${kept})`;
+            bannerTag.textContent = `Drops ${dropped} Port`;
+            bannerText.textContent = `Used as a polarization filter, the PBS strips off the ${dropped} component so only clean ${kept} reaches the downstream circuit—at the cost of losing the dropped port's power.`;
+          }
+        } else if (m === 'psr') {
+          const isTE = state.psrTarget === 'te';
+          bannerTitle.textContent = `6. Splitter + Rotator (PSR → ${isTE ? 'All-TE' : 'All-TM'})`;
+          bannerTag.textContent = '0.00 dB Polarization Loss';
+          bannerText.textContent = isTE
+            ? 'A Polarization Splitter-Rotator (PSR) splits incoming light into TE and TM, then rotates the TM branch into TE. Both outputs carry clean TE light, recovering 100% of input power at any angle θ.'
+            : 'Configured for a TM chip, the PSR splits incoming light and rotates the TE branch into TM so both outputs carry clean TM light with zero polarization-dependent loss.';
+        }
+      }
+
+      function updateMetrics() {
+        const deg = state.angleDeg;
+        const rad = (deg * Math.PI) / 180;
+        const teFrac = Math.cos(rad) * Math.cos(rad);
+        const tmFrac = Math.sin(rad) * Math.sin(rad);
+        angleVal.textContent = `${deg.toFixed(deg % 1 === 0 ? 0 : 1)}°`;
+
+        const m = state.mode;
+        bar1Txt.textContent = `${(teFrac * 100).toFixed(1)}%`;
+        bar2Txt.textContent = `${(tmFrac * 100).toFixed(1)}%`;
+        bar1Fill.style.width = `${(teFrac * 100).toFixed(1)}%`;
+        bar2Fill.style.width = `${(tmFrac * 100).toFixed(1)}%`;
+
+        compareMetricsBox.classList.add('hidden');
+
+        if (m === 'offangle') {
+          metricsTitle.textContent = 'Power Split & Coupling Loss';
+          bar1Label.textContent = 'TE Power (cos²θ)';
+          bar1Label.style.color = '#fdba74';
+          bar1Txt.style.color = '#f97316';
+          bar1Fill.style.background = '#f97316';
+
+          bar2Label.textContent = 'TM Power (sin²θ)';
+          bar2Label.style.color = '#f9a8d4';
+          bar2Txt.style.color = '#ec4899';
+          bar2Fill.style.background = '#ec4899';
+
+          totalPowerRow.style.display = 'none';
+          const isTE = state.offAngleWg === 'te';
+          lossLabel.textContent = isTE ? 'TE-Only Waveguide Loss:' : 'TM-Only Waveguide Loss:';
+          const l = formatLoss(isTE ? teFrac : tmFrac);
+          rxLossTxt.textContent = l.txt;
+          rxLossTxt.style.color = l.col;
+        } else if (m === 'pbs') {
+          metricsTitle.textContent = 'PBS Output Ports';
+          const teUsed = state.pbsMode === 'dual' || state.pbsDrop === 'tm';
+          const tmUsed = state.pbsMode === 'dual' || state.pbsDrop === 'te';
+
+          bar1Label.textContent = teUsed ? 'Port 1: TE → TE WG' : 'Port 1: TE (Dropped)';
+          bar1Label.style.color = teUsed ? '#fdba74' : '#64748b';
+          bar1Txt.style.color = teUsed ? '#f97316' : '#64748b';
+          bar1Fill.style.background = teUsed ? '#f97316' : '#475569';
+
+          bar2Label.textContent = tmUsed ? 'Port 2: TM → TM WG' : 'Port 2: TM (Dropped)';
+          bar2Label.style.color = tmUsed ? '#f9a8d4' : '#64748b';
+          bar2Txt.style.color = tmUsed ? '#ec4899' : '#64748b';
+          bar2Fill.style.background = tmUsed ? '#ec4899' : '#475569';
+
+          const pbsKeptFrac = (teUsed ? teFrac : 0) + (tmUsed ? tmFrac : 0);
+
+          if (state.pbsMode === 'dual') {
+            totalPowerRow.style.display = 'flex';
+            totalPowerTxt.textContent = '100.0%';
+            lossLabel.textContent = 'PBS Dual Net Loss:';
+            rxLossTxt.textContent = '0.00 dB';
+            rxLossTxt.style.color = '#34d399';
+          } else {
+            totalPowerRow.style.display = 'none';
+            lossLabel.textContent = state.pbsDrop === 'tm' ? 'Filter Loss (TM Dropped):' : 'Filter Loss (TE Dropped):';
+            const l = formatLoss(pbsKeptFrac);
+            rxLossTxt.textContent = l.txt;
+            rxLossTxt.style.color = l.col;
+          }
+
+          if (state.pbsCompare) {
+            compareMetricsBox.classList.remove('hidden');
+            const refIsTE = state.pbsCompareWg === 'te';
+            const refFrac = refIsTE ? teFrac : tmFrac;
+            const refLoss = formatLoss(refFrac);
+
+            cmpWgLabel.textContent = refIsTE ? 'Direct TE-Only Power:' : 'Direct TM-Only Power:';
+            cmpPowerTxt.textContent = `${(refFrac * 100).toFixed(1)}%`;
+            cmpPowerTxt.style.color = refFrac <= 0.001 ? '#f43f5e' : (refFrac >= 0.999 ? '#34d399' : '#fbbf24');
+            cmpLossTxt.textContent = refLoss.txt;
+            cmpLossTxt.style.color = refLoss.col;
+
+            const savedPct = (pbsKeptFrac - refFrac) * 100;
+            cmpDeltaRow.style.display = 'flex';
+            if (Math.abs(savedPct) < 0.05) {
+              cmpDeltaTxt.textContent = '0.0% (same)';
+              cmpDeltaTxt.style.color = '#94a3b8';
+            } else if (savedPct > 0) {
+              cmpDeltaTxt.textContent = `+${savedPct.toFixed(1)}% preserved`;
+              cmpDeltaTxt.style.color = '#34d399';
+            } else {
+              cmpDeltaTxt.textContent = `${savedPct.toFixed(1)}% vs unsplit`;
+              cmpDeltaTxt.style.color = '#fb7185';
+            }
+          }
+        } else if (m === 'psr') {
+          metricsTitle.textContent = 'PSR Output Arms (Diversity)';
+          const targetTE = state.psrTarget === 'te';
+
+          if (targetTE) {
+            bar1Label.textContent = 'Arm 1: TE (Direct)';
+            bar1Label.style.color = '#fdba74';
+            bar1Txt.style.color = '#f97316';
+            bar1Fill.style.background = '#f97316';
+
+            bar2Label.textContent = 'Arm 2: TM → TE (Rotated)';
+            bar2Label.style.color = '#5eead4';
+            bar2Txt.style.color = '#2dd4bf';
+            bar2Fill.style.background = '#2dd4bf';
+          } else {
+            bar1Label.textContent = 'Arm 1: TE → TM (Rotated)';
+            bar1Label.style.color = '#5eead4';
+            bar1Txt.style.color = '#2dd4bf';
+            bar1Fill.style.background = '#2dd4bf';
+
+            bar2Label.textContent = 'Arm 2: TM (Direct)';
+            bar2Label.style.color = '#f9a8d4';
+            bar2Txt.style.color = '#ec4899';
+            bar2Fill.style.background = '#ec4899';
+          }
+
+          totalPowerRow.style.display = 'flex';
+          totalPowerTxt.textContent = '100.0%';
+          lossLabel.textContent = 'Polarization Loss:';
+          rxLossTxt.textContent = '0.00 dB';
+          rxLossTxt.style.color = '#34d399';
+        }
+      }
+
+      function syncCameraIfProfileChanged(prevProfile) {
+        if (prevProfile !== getLayoutProfile()) {
+          const iso = getCamPresets().iso;
+          cam.targetYaw = iso.yaw;
+          cam.targetPitch = iso.pitch;
+          cam.targetDist = iso.dist;
+        }
+      }
+
+      function setMode(mode) {
+        const prevProfile = getLayoutProfile();
+        state.mode = mode;
+
+        modeBtns.forEach((btn) => btn.classList.toggle('active', btn.dataset.mode === mode));
+
+        rotatorPanel.classList.toggle('hidden', mode !== 'rotator');
+        anglePanel.classList.toggle('hidden', !(mode === 'offangle' || mode === 'pbs' || mode === 'psr'));
+        offAngleWgWrap.classList.toggle('hidden', mode !== 'offangle');
+        pbsTargetWrap.classList.toggle('hidden', mode !== 'pbs');
+        psrTargetWrap.classList.toggle('hidden', mode !== 'psr');
+
+        const isDual = mode === 'pbs' || mode === 'psr';
+        displayTogglesWrap.classList.toggle('hidden', isDual);
+
+        syncCameraIfProfileChanged(prevProfile);
+        updateBanner();
+        updateMetrics();
+      }
+
+      modeBtns.forEach((btn) => btn.addEventListener('click', () => setMode(btn.dataset.mode)));
+
+      // Mode 3: Off-angle target waveguide
+      const offAngleWgBtns = document.querySelectorAll('#offAngleWgGroup .seg-btn');
+      offAngleWgBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.offAngleWg = btn.dataset.wg;
+          offAngleWgBtns.forEach((b) => {
+            b.className = 'seg-btn';
+            if (b.dataset.wg === state.offAngleWg) {
+              b.classList.add(state.offAngleWg === 'te' ? 'active-te' : 'active-tm');
+            }
+          });
+          updateBanner();
+          updateMetrics();
+        });
+      });
+
+      // Mode 4: Rotator direction
+      const rotDirBtns = document.querySelectorAll('#rotDirGroup .seg-btn');
+      rotDirBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.rotDir = btn.dataset.rotdir;
+          rotDirBtns.forEach((b) => {
+            b.className = 'seg-btn';
+            if (b.dataset.rotdir === state.rotDir) {
+              b.classList.add(state.rotDir === 'tm2te' ? 'active-te' : 'active-tm');
+            }
+          });
+          updateBanner();
+        });
+      });
+
+      // Mode 5: PBS Output Mode (Dual vs Single)
+      const pbsModeBtns = document.querySelectorAll('#pbsModeGroup .seg-btn');
+      pbsModeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.pbsMode = btn.dataset.pbsmode;
+          pbsModeBtns.forEach((b) => {
+            b.className = 'seg-btn';
+            if (b.dataset.pbsmode === state.pbsMode) {
+              b.classList.add(state.pbsMode === 'dual' ? 'active-dual' : 'active');
+            }
+          });
+          pbsDropWrap.classList.toggle('hidden', state.pbsMode !== 'single');
+          updateBanner();
+          updateMetrics();
+        });
+      });
+
+      // Mode 5: Single Filter Dropped Port
+      const pbsDropBtns = document.querySelectorAll('#pbsDropGroup .seg-btn');
+      pbsDropBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.pbsDrop = btn.dataset.pbsdrop;
+          pbsDropBtns.forEach((b) => {
+            b.className = 'seg-btn';
+            if (b.dataset.pbsdrop === state.pbsDrop) {
+              b.classList.add(state.pbsDrop === 'tm' ? 'active-te' : 'active-tm');
+            }
+          });
+          updateBanner();
+          updateMetrics();
+        });
+      });
+
+      // Mode 5: Parallel Unsplit Reference Toggle & Waveguide Type
+      document.getElementById('chkPbsCompare').addEventListener('change', (e) => {
+        const prevProfile = getLayoutProfile();
+        state.pbsCompare = e.target.checked;
+        pbsCompareWgWrap.classList.toggle('hidden', !state.pbsCompare);
+        syncCameraIfProfileChanged(prevProfile);
+        updateBanner();
+        updateMetrics();
+      });
+
+      const pbsCompareWgBtns = document.querySelectorAll('#pbsCompareWgGroup .seg-btn');
+      pbsCompareWgBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.pbsCompareWg = btn.dataset.comparewg;
+          pbsCompareWgBtns.forEach((b) => {
+            b.className = 'seg-btn';
+            if (b.dataset.comparewg === state.pbsCompareWg) {
+              b.classList.add(state.pbsCompareWg === 'te' ? 'active-te' : 'active-tm');
+            }
+          });
+          updateBanner();
+          updateMetrics();
+        });
+      });
+
+      // Mode 6: PSR Output Polarization
+      const psrTargetBtns = document.querySelectorAll('#psrTargetGroup .seg-btn');
+      psrTargetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.psrTarget = btn.dataset.psrtarget;
+          psrTargetBtns.forEach((b) => {
+            b.className = 'seg-btn';
+            if (b.dataset.psrtarget === state.psrTarget) {
+              b.classList.add(state.psrTarget === 'te' ? 'active-te' : 'active-tm');
+            }
+          });
+          updateBanner();
+          updateMetrics();
+        });
+      });
+
+      angleSlider.addEventListener('input', (e) => {
+        state.angleDeg = parseFloat(e.target.value);
+        updateMetrics();
+      });
+
+      document.querySelectorAll('[data-angle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.angleDeg = parseFloat(btn.dataset.angle);
+          angleSlider.value = state.angleDeg;
+          updateMetrics();
+        });
+      });
+
+      document.getElementById('chkTE').addEventListener('change', (e) => { state.showTE = e.target.checked; });
+      document.getElementById('chkTM').addEventListener('change', (e) => { state.showTM = e.target.checked; });
+      document.getElementById('chkRes').addEventListener('change', (e) => { state.showRes = e.target.checked; });
+      document.getElementById('chkCladding').addEventListener('change', (e) => { state.showCladding = e.target.checked; });
+
+      document.querySelectorAll('[data-cam]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const p = getCamPresets()[btn.dataset.cam];
+          if (p) {
+            cam.targetYaw = p.yaw;
+            cam.targetPitch = p.pitch;
+            cam.targetDist = p.dist;
+          }
+        });
+      });
+
+      const playPauseBtn = document.getElementById('playPauseBtn');
+      const speedSlider = document.getElementById('speedSlider');
+      const speedVal = document.getElementById('speedVal');
+
+      playPauseBtn.addEventListener('click', () => {
+        state.playing = !state.playing;
+        playPauseBtn.textContent = state.playing ? 'Pause' : 'Play';
+      });
+
+      speedSlider.addEventListener('input', (e) => {
+        state.speed = parseFloat(e.target.value);
+        speedVal.textContent = `${state.speed.toFixed(1)}x`;
+      });
+
+      setMode('offangle');
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>

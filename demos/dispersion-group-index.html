@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Group Index, Group Velocity &amp; Dispersion</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --panel: #111827;
+      --panel-alt: #162033;
+      --canvas-bg: #060a14;
+      --border: #1f2937;
+      --border-hi: #334155;
+      --text: #e5e7eb;
+      --text-bright: #f8fafc;
+      --muted: #9ca3af;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+      --rose: #f43f5e;
+      --violet: #a78bfa;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1180px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-decoration: none;
+      margin-bottom: 4px;
+      transition: color 0.15s ease;
+    }
+    .back-link:hover { color: var(--cyan); }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+    }
+
+    header h1 {
+      font-size: clamp(1.2rem, 2.3vw, 1.5rem);
+      font-weight: 700;
+      color: var(--text-bright);
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .playback-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .control-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .preset-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .label-tag {
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-right: 4px;
+      align-self: center;
+    }
+
+    button {
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text);
+      background: #1e293b;
+      border: 1px solid var(--border-hi);
+      border-radius: 8px;
+      padding: 7px 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+      touch-action: manipulation;
+    }
+
+    button:hover {
+      background: #273549;
+      border-color: #475569;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    button.active-preset-normal {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: var(--amber);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    button.active-preset-nondisp {
+      background: rgba(16, 185, 129, 0.2);
+      border-color: var(--emerald);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    button.active-preset-anom {
+      background: rgba(244, 63, 94, 0.2);
+      border-color: var(--rose);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    button.active-tab {
+      background: rgba(56, 189, 248, 0.2);
+      border-color: var(--cyan);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    button.active-red {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: #ef4444;
+      color: #fecaca;
+      font-weight: 600;
+    }
+
+    button.active-green {
+      background: rgba(34, 197, 94, 0.2);
+      border-color: #22c55e;
+      color: #bbf7d0;
+      font-weight: 600;
+    }
+
+    button.active-blue {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: #3b82f6;
+      color: #bfdbfe;
+      font-weight: 600;
+    }
+
+    .sliders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .slider-box {
+      background: var(--canvas-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .slider-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+    }
+
+    .slider-header span:first-child {
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .slider-val {
+      color: var(--cyan);
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--cyan);
+      cursor: pointer;
+    }
+
+    .speed-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--canvas-bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .speed-pill input[type="range"] { width: 78px; }
+
+    .speed-pill span {
+      color: var(--cyan);
+      font-weight: 600;
+      min-width: 30px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metrics-banner {
+      background: #0f172a;
+      border: 1px solid var(--border-hi);
+      border-radius: 12px;
+      padding: 11px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .formula-pill {
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: var(--text-bright);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metrics-items {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.85rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .metric-chip strong { color: var(--text-bright); }
+
+    .regime-badge {
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .badge-normal {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid var(--amber);
+      color: #fbbf24;
+    }
+
+    .badge-nondisp {
+      background: rgba(16, 185, 129, 0.16);
+      border: 1px solid var(--emerald);
+      color: #34d399;
+    }
+
+    .badge-anom {
+      background: rgba(244, 63, 94, 0.16);
+      border: 1px solid var(--rose);
+      color: #fb7185;
+    }
+
+    .upper-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 880px) {
+      .upper-grid { grid-template-columns: 1fr; }
+    }
+
+    .viz-card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .viz-header {
+      padding: 11px 15px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--panel-alt);
+    }
+
+    .viz-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+
+    .viz-subtitle {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .canvas-box {
+      background: var(--canvas-bg);
+      width: 100%;
+    }
+
+    .canvas-box canvas {
+      display: block;
+      width: 100%;
+    }
+
+    #tangentCanvas { height: 290px; }
+    #raceCanvas { height: 290px; }
+    #compCanvas { height: 380px; }
+    #linkCanvas { height: 266px; }
+
+    .tab-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      font-size: 0.76rem;
+      padding: 5px 10px;
+    }
+
+    .comp-footer {
+      padding: 10px 15px;
+      border-top: 1px solid var(--border);
+      background: #0d1424;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.83rem;
+    }
+
+    .comp-speeds {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .link-caption {
+      padding: 10px 15px;
+      border-top: 1px solid var(--border);
+      font-size: 0.85rem;
+      color: var(--text);
+      background: #0d1424;
+    }
+
+    .link-caption strong { color: var(--text-bright); }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div>
+        <a class="back-link" href="../index.html">&larr; All Visualizers</a>
+        <h1>Group Index (n<sub>g</sub>), Group Velocity (v<sub>g</sub>) &amp; Dispersion</h1>
+        <p>Relate the n(&lambda;) tangent intercept to component wave dispersion, packet superposition, and optical links.</p>
+      </div>
+      <div class="playback-bar">
+        <button type="button" id="playBtn">Pause</button>
+        <button type="button" id="resetBtn">Reset</button>
+        <label class="speed-pill">
+          Speed
+          <input type="range" id="speedSlider" min="0.2" max="2.5" step="0.1" value="1.0" />
+          <span id="speedVal">1.0x</span>
+        </label>
+      </div>
+    </header>
+
+    <section class="control-card" aria-label="Dispersion Parameters">
+      <div class="presets-row">
+        <div class="preset-buttons" id="presetBtns">
+          <span class="label-tag">Presets:</span>
+          <button type="button" data-preset="soi" class="active-preset-normal">Normal (Si Waveguide, n<sub>g</sub> &approx; 4.20)</button>
+          <button type="button" data-preset="nondisp">Non-Dispersive (n<sub>g</sub> = n)</button>
+          <button type="button" data-preset="anom">Anomalous (n<sub>g</sub> &lt; n)</button>
+        </div>
+      </div>
+
+      <div class="sliders-grid">
+        <div class="slider-box">
+          <div class="slider-header">
+            <span>Effective Index n(&lambda;<sub>0</sub>) at 1.55 &mu;m</span>
+            <span class="slider-val" id="nVal">2.45</span>
+          </div>
+          <input type="range" id="nSlider" min="1.50" max="3.50" step="0.05" value="2.45" />
+        </div>
+
+        <div class="slider-box">
+          <div class="slider-header">
+            <span>Dispersion Slope dn/d&lambda; (&mu;m<sup>&minus;1</sup>)</span>
+            <span class="slider-val" id="slopeVal">-1.13</span>
+          </div>
+          <input type="range" id="slopeSlider" min="-1.50" max="1.00" step="0.05" value="-1.13" />
+        </div>
+
+        <div class="slider-box">
+          <div class="slider-header">
+            <span>Pulse Spectral Width &Delta;&lambda; (0 = Monochromatic)</span>
+            <span class="slider-val" id="dlambdaVal">8 nm</span>
+          </div>
+          <input type="range" id="dlambdaSlider" min="0" max="20" step="1" value="8" />
+        </div>
+      </div>
+    </section>
+
+    <section class="metrics-banner" aria-label="Calculated Quantities">
+      <span class="formula-pill" id="formulaReadout">n_g = n - &lambda;₀(dn/d&lambda;) = 2.45 - 1.55(-1.13) = 4.20</span>
+      <div class="metrics-items">
+        <span class="metric-chip" style="color:#38bdf8;">Phase: <strong id="vpReadout">v_p = 0.41c</strong></span>
+        <span class="metric-chip" style="color:#f59e0b;">Group: <strong id="vgReadout">v_g = 0.24c</strong></span>
+        <span class="metric-chip" style="color:#a78bfa;" title="FSR of a 62.8 um circumference (R = 10 um) ring">Ring FSR (R=10&mu;m): <strong id="fsrReadout">9.1 nm</strong></span>
+        <span class="regime-badge badge-normal" id="regimeBadge">Normal: n_g &gt; n, v_g &lt; v_p</span>
+      </div>
+    </section>
+
+    <!-- Upper Two Panels -->
+    <div class="upper-grid">
+      <section class="viz-card">
+        <div class="viz-header">
+          <div>
+            <div class="viz-title">1. Graphical Meaning of n<sub>g</sub>: Tangent Intercept</div>
+            <div class="viz-subtitle">Extending the tangent of n(&lambda;) at &lambda;<sub>0</sub> = 1.55 &mu;m back to &lambda; = 0 yields n<sub>g</sub></div>
+          </div>
+        </div>
+        <div class="canvas-box">
+          <canvas id="tangentCanvas"></canvas>
+        </div>
+      </section>
+
+      <section class="viz-card">
+        <div class="viz-header">
+          <div>
+            <div class="viz-title">2. Velocity Comparison: c vs. Phase (v<sub>p</sub>) vs. Envelope (v<sub>g</sub>)</div>
+            <div class="viz-subtitle">Watch how carrier crests (v<sub>p</sub>) move relative to the pulse envelope (v<sub>g</sub>)</div>
+          </div>
+        </div>
+        <div class="canvas-box">
+          <canvas id="raceCanvas"></canvas>
+        </div>
+      </section>
+    </div>
+
+    <!-- PANEL 3: Split Stacked Graphs — Top: Components Only | Bottom: Packet Group with Projected Trackers -->
+    <section class="viz-card">
+      <div class="viz-header">
+        <div>
+          <div class="viz-title">3. Component Waves (Top) &rarr; Resulting Packet Group (Bottom)</div>
+          <div class="viz-subtitle">Aligned x-axis: tracked phase crests on the component graph project straight down onto the packet group (&Delta;&lambda; exaggerated for clarity)</div>
+        </div>
+        <div class="tab-row">
+          <span class="label-tag" style="margin-right:2px;">Track Phase:</span>
+          <div class="tab-row" id="trackBtns">
+            <button type="button" class="mini-btn active-tab" data-track="all">All 3</button>
+            <button type="button" class="mini-btn" data-track="red">Red (&lambda;+)</button>
+            <button type="button" class="mini-btn" data-track="green">Green (&lambda;<sub>0</sub>)</button>
+            <button type="button" class="mini-btn" data-track="blue">Blue (&lambda;&minus;)</button>
+          </div>
+          <button type="button" class="mini-btn" id="syncCompBtn" title="Reset all three tracked crests onto the same starting line">Align Crests</button>
+        </div>
+      </div>
+      <div class="canvas-box">
+        <canvas id="compCanvas"></canvas>
+      </div>
+      <div class="comp-footer">
+        <div id="compCaption" style="color:var(--text);"></div>
+        <div class="comp-speeds" id="compSpeeds"></div>
+      </div>
+    </section>
+
+    <!-- Panel 4: Optical Link Mitigation (Exaggerated Long-Link ISI Demo) -->
+    <section class="viz-card">
+      <div class="viz-header">
+        <div>
+          <div class="viz-title">4. Pulse Broadening, ISI &amp; Dispersion Mitigation in an Optical Link</div>
+          <div class="viz-subtitle">Two adjacent data bits ('1' and '1') over a long fiber link &mdash; spread scaled to span so ISI overlap is clearly visible</div>
+        </div>
+        <div class="tab-row" id="linkTabs">
+          <button type="button" data-tab="uncomp" class="active-tab">A. Uncompensated Link</button>
+          <button type="button" data-tab="wait">B. Guard Time (Lower Bit Rate)</button>
+          <button type="button" data-tab="comp">C. Dispersion Compensation</button>
+        </div>
+      </div>
+      <div class="canvas-box">
+        <canvas id="linkCanvas"></canvas>
+      </div>
+      <div class="link-caption" id="linkCaption"></div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const LAMBDA_0 = 1.55; // micrometers
+      const RING_CIRC_UM = 2 * Math.PI * 10.0; // R = 10 um reference ring
+
+      const tangentCanvas = document.getElementById("tangentCanvas");
+      const raceCanvas = document.getElementById("raceCanvas");
+      const compCanvas = document.getElementById("compCanvas");
+      const linkCanvas = document.getElementById("linkCanvas");
+
+      const tCtx = tangentCanvas.getContext("2d");
+      const rCtx = raceCanvas.getContext("2d");
+      const cCtx = compCanvas.getContext("2d");
+      const lCtx = linkCanvas.getContext("2d");
+
+      const nSlider = document.getElementById("nSlider");
+      const slopeSlider = document.getElementById("slopeSlider");
+      const dlambdaSlider = document.getElementById("dlambdaSlider");
+
+      const nVal = document.getElementById("nVal");
+      const slopeVal = document.getElementById("slopeVal");
+      const dlambdaVal = document.getElementById("dlambdaVal");
+
+      const formulaReadout = document.getElementById("formulaReadout");
+      const vpReadout = document.getElementById("vpReadout");
+      const vgReadout = document.getElementById("vgReadout");
+      const fsrReadout = document.getElementById("fsrReadout");
+      const regimeBadge = document.getElementById("regimeBadge");
+      const compCaption = document.getElementById("compCaption");
+      const compSpeeds = document.getElementById("compSpeeds");
+      const linkCaption = document.getElementById("linkCaption");
+
+      const playBtn = document.getElementById("playBtn");
+      const resetBtn = document.getElementById("resetBtn");
+      const syncCompBtn = document.getElementById("syncCompBtn");
+      const speedSlider = document.getElementById("speedSlider");
+      const speedVal = document.getElementById("speedVal");
+
+      const presetButtons = document.querySelectorAll("#presetBtns button");
+      const trackButtons = document.querySelectorAll("#trackBtns button");
+      const linkTabButtons = document.querySelectorAll("#linkTabs button");
+
+      let n0 = 2.45;
+      let slope = -1.13;
+      let dLambdaNm = 8;
+      let linkMode = "uncomp";
+
+      // Panel 3 (Split Component + Packet Group) State
+      let trackMode = "all"; // 'all' | 'red' | 'green' | 'blue'
+      let compPhaseG = 0;
+      let compPhaseBeat = 0;
+      let mRed = 0;
+      let mGreen = 0;
+      let mBlue = 0;
+      let mBeat = 0;
+
+      let playing = true;
+      let speed = 1.0;
+      let simTime = 0;
+      let lastFrameTime = 0;
+
+      let vacuumX = 80;
+      let envX = 80;
+      let phaseCrestX = 80;
+
+      function getPhysics() {
+        const ngRaw = n0 - LAMBDA_0 * slope;
+        const ng = Math.max(0.65, ngRaw);
+        const vpFrac = 1 / n0;
+        const vgFrac = 1 / ng;
+        const fsrNm = ((LAMBDA_0 * LAMBDA_0) / (ng * RING_CIRC_UM)) * 1000;
+        let regime = "nondisp";
+        if (slope < -0.02) regime = "normal";
+        else if (slope > 0.02) regime = "anom";
+        return { n0, slope, ng, ngRaw, vpFrac, vgFrac, fsrNm, regime };
+      }
+
+      // Dispersion-consistent component parameters:
+      // Symmetric (w0 ± dw) and (k0 ± dk) with dw / dk = v_g = c / n_g
+      function getComponentParams() {
+        const p = getPhysics();
+        const vC = 240.0;
+        const ngVis = Math.max(0.85, p.ngRaw);
+        const vg = vC / ngVis;
+
+        const Ck = (2 * Math.PI / 38.0) * (LAMBDA_0 / 2.45);
+        const Cw = vC * Ck;
+
+        const k0 = (Ck * n0) / LAMBDA_0;
+        const w0 = Cw / LAMBDA_0;
+
+        let dlamVis = (dLambdaNm / 20.0) * 0.34;
+        let dw = w0 * (dlamVis / LAMBDA_0);
+        let dk = dw / vg;
+
+        if (dk > 0.58 * k0) {
+          dk = 0.58 * k0;
+          dw = dk * vg;
+        }
+
+        const kR = k0 - dk, wR = w0 - dw;
+        const kG = k0,      wG = w0;
+        const kB = k0 + dk, wB = w0 + dw;
+
+        const vpR = wR / kR;
+        const vpG = wG / kG;
+        const vpB = wB / kB;
+
+        return {
+          vC, ngVis, vg,
+          k0, w0, dk, dw,
+          kR, wR, vpR, vpRFrac: vpR / vC,
+          kG, wG, vpG, vpGFrac: vpG / vC,
+          kB, wB, vpB, vpBFrac: vpB / vC,
+          vgFrac: vg / vC
+        };
+      }
+
+      function alignComponentCrests() {
+        compPhaseG = 0;
+        compPhaseBeat = 0;
+        mRed = 0;
+        mGreen = 0;
+        mBlue = 0;
+        mBeat = 0;
+      }
+
+      function updateUI() {
+        const p = getPhysics();
+        const cp = getComponentParams();
+
+        nVal.textContent = n0.toFixed(2);
+        slopeVal.textContent = (slope >= 0 ? "+" : "") + slope.toFixed(2);
+        dlambdaVal.textContent = dLambdaNm === 0 ? "0 nm (Mono)" : dLambdaNm + " nm";
+
+        const slopeStr = slope < 0 ? `(${slope.toFixed(2)})` : `(+${slope.toFixed(2)})`;
+        formulaReadout.textContent = `n_g = n - λ₀(dn/dλ) = ${n0.toFixed(2)} - 1.55 × ${slopeStr} = ${p.ngRaw.toFixed(2)}`;
+        vpReadout.textContent = `v_p = ${p.vpFrac.toFixed(2)}c`;
+        vgReadout.textContent = `v_g = ${p.vgFrac.toFixed(2)}c`;
+        fsrReadout.textContent = `${p.fsrNm.toFixed(1)} nm`;
+
+        if (p.regime === "normal") {
+          regimeBadge.className = "regime-badge badge-normal";
+          regimeBadge.textContent = "Normal: n_g > n, v_g < v_p";
+        } else if (p.regime === "anom") {
+          regimeBadge.className = "regime-badge badge-anom";
+          regimeBadge.textContent = "Anomalous: n_g < n, v_g > v_p";
+        } else {
+          regimeBadge.className = "regime-badge badge-nondisp";
+          regimeBadge.textContent = "Non-Dispersive: n_g = n, v_g = v_p";
+        }
+
+        compSpeeds.innerHTML =
+          `<span style="color:#f87171;">Red v<sub>p</sub>=${cp.vpRFrac.toFixed(2)}c</span>` +
+          `<span style="color:#4ade80;">Green v<sub>p</sub>=${cp.vpGFrac.toFixed(2)}c</span>` +
+          `<span style="color:#60a5fa;">Blue v<sub>p</sub>=${cp.vpBFrac.toFixed(2)}c</span>` +
+          `<span style="color:#fbbf24;">Group v<sub>g</sub>=${cp.vgFrac.toFixed(2)}c</span>`;
+
+        if (dLambdaNm === 0) {
+          compCaption.innerHTML =
+            `<strong>Monochromatic (&Delta;&lambda; = 0):</strong> All 3 components share the exact same wavelength &lambda;<sub>0</sub>, so their sum is a constant-amplitude wave with no packet envelope.`;
+        } else if (p.regime === "normal") {
+          compCaption.innerHTML =
+            `<strong>Normal:</strong> Watch the drop lines—<span style="color:#f87171">R</span> outruns <span style="color:#4ade80">G</span> and <span style="color:#60a5fa">B</span> as all three crests walk <em>ahead</em> of the slower <span style="color:#fbbf24">packet peak (v<sub>g</sub>)</span> below.`;
+        } else if (p.regime === "anom") {
+          compCaption.innerHTML =
+            `<strong>Anomalous:</strong> <span style="color:#60a5fa">B</span> pulls ahead of <span style="color:#4ade80">G</span> and <span style="color:#f87171">R</span>, while the <span style="color:#fbbf24">packet peak (v<sub>g</sub>)</span> below outruns all three component crests.`;
+        } else {
+          compCaption.innerHTML =
+            `<strong>Non-Dispersive:</strong> <span style="color:#f87171">R</span>, <span style="color:#4ade80">G</span>, and <span style="color:#60a5fa">B</span> travel at identical speed—their vertical drop lines stay locked together on the <span style="color:#fbbf24">packet peak</span>.`;
+        }
+
+        if (dLambdaNm === 0) {
+          linkCaption.innerHTML =
+            `<strong>Monochromatic Limit (&Delta;&lambda; = 0 nm):</strong> A single frequency only experiences one refractive index n(&lambda;<sub>0</sub>). ` +
+            `With zero spectral bandwidth, no pulse broadening occurs regardless of dn/d&lambda;. Modulating data onto a carrier requires non-zero &Delta;&lambda;.`;
+        } else if (p.regime === "nondisp") {
+          linkCaption.innerHTML =
+            `<strong>Zero Dispersion (dn/d&lambda; = 0):</strong> All wavelengths inside &Delta;&lambda; = ${dLambdaNm} nm travel at the same speed, so both pulses remain compact and separate at the receiver.`;
+        } else {
+          const fastColor = p.regime === "normal"
+            ? '<span style="color:#f87171;font-weight:600">longer wavelengths (Red)</span>'
+            : '<span style="color:#60a5fa;font-weight:600">shorter wavelengths (Blue)</span>';
+          const slowColor = p.regime === "normal"
+            ? '<span style="color:#60a5fa;font-weight:600">shorter wavelengths (Blue)</span>'
+            : '<span style="color:#f87171;font-weight:600">longer wavelengths (Red)</span>';
+          const stage1Name = p.regime === "normal" ? "Normal (dn/d&lambda; &lt; 0)" : "Anomalous (dn/d&lambda; &gt; 0)";
+          const stage2Name = p.regime === "normal" ? "Anomalous (dn/d&lambda; &gt; 0)" : "Normal (dn/d&lambda; &lt; 0)";
+
+          if (linkMode === "uncomp") {
+            linkCaption.innerHTML =
+              `<strong>Uncompensated Link:</strong> Across &Delta;&lambda; = ${dLambdaNm} nm, ${fastColor} outrun ${slowColor}. ` +
+              `The white curve is the <strong>total summed signal</strong> seen by the detector—when Bit 1's tail crashes into Bit 2's front (<span style="color:#fb7185;font-weight:600">shaded red</span>), the gap fills in as <strong>Inter-Symbol Interference (ISI)</strong>.`;
+          } else if (linkMode === "wait") {
+            linkCaption.innerHTML =
+              `<strong>Guard Time (Lower Bit Rate):</strong> Widening the bit period gives the entire spectral band time to clear the receiver before the next bit arrives. ` +
+              `This prevents ISI without extra optical hardware, at the cost of reduced data rate.`;
+          } else {
+            linkCaption.innerHTML =
+              `<strong>Dispersion Compensation:</strong> Stage 1 applies ${stage1Name} dispersion, spreading the pulses; Stage 2 applies the opposite slope (${stage2Name}) ` +
+              `so the trailing wavelengths catch up and re-compress both bits cleanly before the detector.`;
+          }
+        }
+      }
+
+      function resizeAll() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        [tangentCanvas, raceCanvas, compCanvas, linkCanvas].forEach((c) => {
+          const rect = c.getBoundingClientRect();
+          c.width = Math.max(1, Math.floor(rect.width * dpr));
+          c.height = Math.max(1, Math.floor(rect.height * dpr));
+          const context = c.getContext("2d");
+          context.setTransform(dpr, 0, 0, dpr, 0, 0);
+        });
+      }
+
+      function resetAll() {
+        simTime = 0;
+        vacuumX = 85;
+        envX = 85;
+        phaseCrestX = 85;
+        alignComponentCrests();
+      }
+
+      presetButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const type = btn.dataset.preset;
+          presetButtons.forEach((b) => (b.className = ""));
+          if (type === "soi") {
+            n0 = 2.45;
+            slope = -1.13;
+            btn.className = "active-preset-normal";
+          } else if (type === "nondisp") {
+            n0 = 2.45;
+            slope = 0.0;
+            btn.className = "active-preset-nondisp";
+          } else {
+            n0 = 2.45;
+            slope = 0.75;
+            btn.className = "active-preset-anom";
+          }
+          nSlider.value = n0.toFixed(2);
+          slopeSlider.value = slope.toFixed(2);
+          alignComponentCrests();
+          updateUI();
+        });
+      });
+
+      nSlider.addEventListener("input", () => {
+        n0 = parseFloat(nSlider.value);
+        presetButtons.forEach((b) => (b.className = ""));
+        updateUI();
+      });
+
+      slopeSlider.addEventListener("input", () => {
+        slope = parseFloat(slopeSlider.value);
+        presetButtons.forEach((b) => (b.className = ""));
+        updateUI();
+      });
+
+      dlambdaSlider.addEventListener("input", () => {
+        dLambdaNm = parseInt(dlambdaSlider.value, 10);
+        updateUI();
+      });
+
+      trackButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          trackMode = btn.dataset.track;
+          trackButtons.forEach((b) => (b.className = "mini-btn"));
+          if (trackMode === "red") btn.classList.add("active-red");
+          else if (trackMode === "green") btn.classList.add("active-green");
+          else if (trackMode === "blue") btn.classList.add("active-blue");
+          else btn.classList.add("active-tab");
+        });
+      });
+
+      syncCompBtn.addEventListener("click", alignComponentCrests);
+
+      linkTabButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          linkMode = btn.dataset.tab;
+          linkTabButtons.forEach((b) => (b.className = ""));
+          btn.className = "active-tab";
+          updateUI();
+        });
+      });
+
+      playBtn.addEventListener("click", () => {
+        playing = !playing;
+        playBtn.textContent = playing ? "Pause" : "Play";
+      });
+
+      resetBtn.addEventListener("click", resetAll);
+
+      speedSlider.addEventListener("input", () => {
+        speed = parseFloat(speedSlider.value);
+        speedVal.textContent = speed.toFixed(1) + "x";
+      });
+
+      window.addEventListener("resize", resizeAll);
+
+      function drawGrid(ctx, W, H) {
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.07)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let x = 36; x < W; x += 36) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+        for (let y = 36; y < H; y += 36) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+        ctx.stroke();
+      }
+
+      function fillRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // =========================================================================
+      // PANEL 1: Tangent Intercept Plot
+      // =========================================================================
+      function drawTangentPanel() {
+        const rect = tangentCanvas.getBoundingClientRect();
+        const W = rect.width;
+        const H = rect.height;
+        tCtx.clearRect(0, 0, W, H);
+        drawGrid(tCtx, W, H);
+
+        const p = getPhysics();
+        const padL = 54, padR = 24, padT = 26, padB = 38;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const lamMin = 0.0, lamMax = 2.4;
+        const nMin = 0.8, nMax = 5.2;
+
+        const toX = (lam) => padL + ((lam - lamMin) / (lamMax - lamMin)) * plotW;
+        const toY = (n) => padT + plotH - ((n - nMin) / (nMax - nMin)) * plotH;
+
+        tCtx.strokeStyle = "#64748b";
+        tCtx.lineWidth = 1.4;
+        tCtx.beginPath();
+        tCtx.moveTo(padL, padT);
+        tCtx.lineTo(padL, padT + plotH);
+        tCtx.lineTo(padL + plotW, padT + plotH);
+        tCtx.stroke();
+
+        tCtx.fillStyle = "#94a3b8";
+        tCtx.font = "11px system-ui, sans-serif";
+        tCtx.textAlign = "right";
+        for (let tickN = 1; tickN <= 5; tickN++) {
+          const y = toY(tickN);
+          tCtx.fillText(tickN.toFixed(1), padL - 8, y + 4);
+          tCtx.strokeStyle = "rgba(148,163,184,0.14)";
+          tCtx.beginPath();
+          tCtx.moveTo(padL, y);
+          tCtx.lineTo(padL + plotW, y);
+          tCtx.stroke();
+        }
+
+        tCtx.textAlign = "center";
+        [0, 0.5, 1.0, 1.55, 2.0].forEach((lam) => {
+          const x = toX(lam);
+          tCtx.fillStyle = lam === 1.55 ? "#38bdf8" : "#94a3b8";
+          tCtx.fillText(lam === 1.55 ? "λ₀=1.55" : lam.toFixed(1), x, padT + plotH + 16);
+        });
+
+        tCtx.fillStyle = "#cbd5e1";
+        tCtx.font = "600 11px system-ui, sans-serif";
+        tCtx.fillText("Wavelength λ (µm)", padL + plotW * 0.5, H - 6);
+
+        tCtx.save();
+        tCtx.translate(15, padT + plotH * 0.5);
+        tCtx.rotate(-Math.PI / 2);
+        tCtx.fillText("Index (n, n_g)", 0, 0);
+        tCtx.restore();
+
+        const x0 = toX(LAMBDA_0);
+        const y0 = toY(n0);
+        tCtx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+        tCtx.setLineDash([4, 4]);
+        tCtx.beginPath();
+        tCtx.moveTo(x0, y0);
+        tCtx.lineTo(x0, padT + plotH);
+        tCtx.stroke();
+        tCtx.setLineDash([]);
+
+        const curvature = slope < 0 ? 0.22 : slope > 0 ? -0.18 : 0.0;
+        tCtx.strokeStyle = "#38bdf8";
+        tCtx.lineWidth = 2.6;
+        tCtx.beginPath();
+        let started = false;
+        for (let lam = 0.85; lam <= 2.25; lam += 0.03) {
+          const dLam = lam - LAMBDA_0;
+          const nCurve = n0 + slope * dLam + curvature * dLam * dLam;
+          if (nCurve >= nMin && nCurve <= nMax) {
+            const px = toX(lam);
+            const py = toY(nCurve);
+            if (!started) { tCtx.moveTo(px, py); started = true; }
+            else tCtx.lineTo(px, py);
+          }
+        }
+        tCtx.stroke();
+
+        const ngClampedVis = Math.max(nMin, Math.min(nMax, p.ngRaw));
+        const xIntercept = toX(0);
+        const yIntercept = toY(ngClampedVis);
+
+        const lamEnd = 2.25;
+        const nEnd = Math.max(nMin, Math.min(nMax, n0 + slope * (lamEnd - LAMBDA_0)));
+
+        tCtx.strokeStyle = "#f59e0b";
+        tCtx.lineWidth = 2;
+        tCtx.setLineDash([6, 5]);
+        tCtx.beginPath();
+        tCtx.moveTo(xIntercept, yIntercept);
+        tCtx.lineTo(x0, y0);
+        tCtx.lineTo(toX(lamEnd), toY(nEnd));
+        tCtx.stroke();
+        tCtx.setLineDash([]);
+
+        tCtx.strokeStyle = "rgba(245, 158, 11, 0.35)";
+        tCtx.lineWidth = 1.2;
+        tCtx.beginPath();
+        tCtx.moveTo(xIntercept, y0);
+        tCtx.lineTo(x0, y0);
+        tCtx.moveTo(xIntercept, y0);
+        tCtx.lineTo(xIntercept, yIntercept);
+        tCtx.stroke();
+
+        tCtx.fillStyle = "#38bdf8";
+        tCtx.beginPath();
+        tCtx.arc(x0, y0, 6.5, 0, Math.PI * 2);
+        tCtx.fill();
+        tCtx.strokeStyle = "#ffffff";
+        tCtx.lineWidth = 2;
+        tCtx.stroke();
+
+        tCtx.fillStyle = "#38bdf8";
+        tCtx.font = "700 11px system-ui, sans-serif";
+        tCtx.textAlign = "left";
+        tCtx.fillText(`n(λ₀) = ${n0.toFixed(2)}`, Math.min(x0 + 9, W - 82), y0 - 8);
+
+        tCtx.fillStyle = "rgba(245, 158, 11, 0.25)";
+        tCtx.beginPath();
+        tCtx.arc(xIntercept, yIntercept, 12, 0, Math.PI * 2);
+        tCtx.fill();
+
+        tCtx.fillStyle = "#f59e0b";
+        tCtx.beginPath();
+        tCtx.arc(xIntercept, yIntercept, 6.5, 0, Math.PI * 2);
+        tCtx.fill();
+        tCtx.strokeStyle = "#ffffff";
+        tCtx.lineWidth = 2;
+        tCtx.stroke();
+
+        tCtx.fillStyle = "#fbbf24";
+        tCtx.font = "700 11.5px system-ui, sans-serif";
+        const labelY = yIntercept < padT + 18 ? yIntercept + 18 : yIntercept - 12;
+        tCtx.fillText(`n_g = ${p.ngRaw.toFixed(2)} (intercept)`, xIntercept + 11, labelY);
+      }
+
+      // =========================================================================
+      // PANEL 2: Waveguide Velocity Race
+      // =========================================================================
+      function drawRacePanel(dt) {
+        const rect = raceCanvas.getBoundingClientRect();
+        const W = rect.width;
+        const H = rect.height;
+        rCtx.clearRect(0, 0, W, H);
+        drawGrid(rCtx, W, H);
+
+        const p = getPhysics();
+        const baseC = Math.max(190, W * 0.34);
+        const vVac = baseC;
+        const vPhase = baseC * p.vpFrac;
+        const vGroup = baseC * p.vgFrac;
+
+        const trackStart = 36;
+        const trackEnd = W - 28;
+        const trackLen = Math.max(180, trackEnd - trackStart);
+
+        if (playing) {
+          vacuumX += vVac * dt;
+          envX += vGroup * dt;
+          phaseCrestX += vPhase * dt;
+
+          if (vacuumX > trackEnd && envX > trackEnd) {
+            vacuumX = trackStart;
+            envX = trackStart;
+            phaseCrestX = trackStart;
+          }
+        }
+
+        const vacY = 54;
+        rCtx.strokeStyle = "rgba(148, 163, 184, 0.32)";
+        rCtx.setLineDash([5, 5]);
+        rCtx.lineWidth = 1.5;
+        rCtx.beginPath();
+        rCtx.moveTo(trackStart, vacY);
+        rCtx.lineTo(trackEnd, vacY);
+        rCtx.stroke();
+        rCtx.setLineDash([]);
+
+        rCtx.fillStyle = "#94a3b8";
+        rCtx.font = "600 11px system-ui, sans-serif";
+        rCtx.textAlign = "left";
+        rCtx.fillText("Vacuum Reference (n = 1.00 → Speed c = 1.00c)", trackStart, vacY - 14);
+
+        const vacDrawX = trackStart + (((vacuumX - trackStart) % trackLen + trackLen) % trackLen);
+        rCtx.fillStyle = "#f8fafc";
+        rCtx.beginPath();
+        rCtx.arc(vacDrawX, vacY, 6, 0, Math.PI * 2);
+        rCtx.fill();
+        rCtx.font = "700 11px system-ui, sans-serif";
+        rCtx.fillText("c", vacDrawX - 3, vacY + 18);
+
+        const wgCenterY = H * 0.63;
+        const wgHalfH = 66;
+
+        rCtx.fillStyle = "rgba(30, 41, 59, 0.35)";
+        rCtx.fillRect(trackStart, wgCenterY - wgHalfH - 18, trackLen, (wgHalfH + 18) * 2);
+
+        rCtx.fillStyle = "rgba(56, 189, 248, 0.08)";
+        rCtx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+        rCtx.lineWidth = 1.5;
+        rCtx.fillRect(trackStart, wgCenterY - wgHalfH, trackLen, wgHalfH * 2);
+        rCtx.strokeRect(trackStart, wgCenterY - wgHalfH, trackLen, wgHalfH * 2);
+
+        rCtx.strokeStyle = "rgba(148, 163, 184, 0.2)";
+        rCtx.lineWidth = 1;
+        rCtx.beginPath();
+        rCtx.moveTo(trackStart, wgCenterY);
+        rCtx.lineTo(trackEnd, wgCenterY);
+        rCtx.stroke();
+
+        rCtx.fillStyle = "#7dd3fc";
+        rCtx.font = "600 11px system-ui, sans-serif";
+        rCtx.fillText(`Waveguide Core (n = ${n0.toFixed(2)}, n_g = ${p.ng.toFixed(2)})`, trackStart + 8, wgCenterY - wgHalfH - 6);
+
+        const sigma = Math.min(54, trackLen * 0.11);
+        const amp = 48;
+        const k = 0.17;
+        const envDrawX = trackStart + (((envX - trackStart) % trackLen + trackLen) % trackLen);
+
+        const rel = ((phaseCrestX - envDrawX + 1.5 * trackLen) % trackLen) - 0.5 * trackLen;
+        const limit = sigma * 1.85;
+        if (rel > limit || rel < -limit) {
+          const target = rel > limit ? envDrawX - limit * 0.8 : envDrawX + limit * 0.8;
+          const nCycle = Math.round((k * (target - vPhase * simTime)) / (2 * Math.PI));
+          phaseCrestX = vPhase * simTime + (nCycle * 2 * Math.PI) / k;
+        }
+
+        // Envelope
+        rCtx.strokeStyle = "rgba(245, 158, 11, 0.85)";
+        rCtx.setLineDash([5, 4]);
+        rCtx.lineWidth = 1.8;
+        for (const sign of [-1, 1]) {
+          rCtx.beginPath();
+          for (let x = trackStart; x <= trackEnd; x += 2) {
+            const dx = ((x - envDrawX + 1.5 * trackLen) % trackLen) - 0.5 * trackLen;
+            const env = Math.exp(-(dx * dx) / (2 * sigma * sigma));
+            const y = wgCenterY + sign * amp * env;
+            if (x === trackStart) rCtx.moveTo(x, y);
+            else rCtx.lineTo(x, y);
+          }
+          rCtx.stroke();
+        }
+        rCtx.setLineDash([]);
+
+        // Carrier wave
+        rCtx.strokeStyle = "#38bdf8";
+        rCtx.lineWidth = 2.2;
+        rCtx.beginPath();
+        for (let x = trackStart; x <= trackEnd; x += 2) {
+          const dx = ((x - envDrawX + 1.5 * trackLen) % trackLen) - 0.5 * trackLen;
+          const env = Math.exp(-(dx * dx) / (2 * sigma * sigma));
+          const y = wgCenterY - amp * env * Math.cos(k * (x - vPhase * simTime));
+          if (x === trackStart) rCtx.moveTo(x, y);
+          else rCtx.lineTo(x, y);
+        }
+        rCtx.stroke();
+
+        // v_g dot
+        rCtx.fillStyle = "#f59e0b";
+        rCtx.beginPath();
+        rCtx.arc(envDrawX, wgCenterY - amp, 6.5, 0, Math.PI * 2);
+        rCtx.fill();
+        rCtx.strokeStyle = "#ffffff";
+        rCtx.lineWidth = 1.8;
+        rCtx.stroke();
+
+        rCtx.fillStyle = "#fbbf24";
+        rCtx.font = "700 11px system-ui, sans-serif";
+        rCtx.textAlign = "center";
+        rCtx.fillText(`v_g (${p.vgFrac.toFixed(2)}c)`, envDrawX, wgCenterY - amp - 11);
+
+        // v_p dot
+        const crestDrawX = trackStart + (((phaseCrestX - trackStart) % trackLen + trackLen) % trackLen);
+        const dxCrest = ((crestDrawX - envDrawX + 1.5 * trackLen) % trackLen) - 0.5 * trackLen;
+        const envCrest = Math.exp(-(dxCrest * dxCrest) / (2 * sigma * sigma));
+        const crestY = wgCenterY - amp * envCrest * Math.cos(k * (crestDrawX - vPhase * simTime));
+
+        rCtx.fillStyle = "#38bdf8";
+        rCtx.beginPath();
+        rCtx.arc(crestDrawX, crestY, 6, 0, Math.PI * 2);
+        rCtx.fill();
+        rCtx.strokeStyle = "#ffffff";
+        rCtx.lineWidth = 1.8;
+        rCtx.stroke();
+
+        rCtx.fillStyle = "#38bdf8";
+        rCtx.fillText(`v_p (${p.vpFrac.toFixed(2)}c)`, crestDrawX, crestY + 18);
+      }
+
+      // =========================================================================
+      // PANEL 3: Split Stacked Graphs (Top: Components Only | Bottom: Packet Group)
+      // =========================================================================
+      function wrapCrestIndex(m, k, phase, x0, xMin, xMax) {
+        let x = x0 + (phase + 2 * Math.PI * m) / k;
+        const period = (2 * Math.PI) / k;
+        if (x > xMax || x < xMin) {
+          const span = Math.max(period, xMax - xMin);
+          const wrapped = xMin + (((x - xMin) % span) + span) % span;
+          m = Math.round((k * (wrapped - x0) - phase) / (2 * Math.PI));
+          x = x0 + (phase + 2 * Math.PI * m) / k;
+          if (x < xMin) m += 1;
+          if (x > xMax) m -= 1;
+        }
+        return m;
+      }
+
+      function drawPillTag(ctx, x, y, text, color, bg) {
+        ctx.save();
+        ctx.font = "700 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+        const tw = ctx.measureText(text).width;
+        const pw = tw + 10;
+        const ph = 15;
+        ctx.fillStyle = bg;
+        fillRoundedRect(ctx, x - pw / 2, y - ph / 2, pw, ph, 4);
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = color;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, x, y + 0.5);
+        ctx.restore();
+      }
+
+      function drawComponentPanel(dt) {
+        const rect = compCanvas.getBoundingClientRect();
+        const W = rect.width;
+        const H = rect.height;
+        cCtx.clearRect(0, 0, W, H);
+        drawGrid(cCtx, W, H);
+
+        const cp = getComponentParams();
+        const padL = 22;
+        const padR = 22;
+        const xMin = padL;
+        const xMax = W - padR;
+        const plotW = xMax - xMin;
+        const x0 = xMin + 56;
+
+        const topY0 = 14;
+        const topH = 160;
+        const topY1 = topY0 + topH;
+        const cyA = topY0 + 96;
+        const compAmp = 48;
+
+        const botY0 = 200;
+        const botH = 166;
+        const botY1 = botY0 + botH;
+        const cyB = botY0 + 92;
+        const sumAmp = 54;
+
+        if (playing) {
+          compPhaseG += cp.wG * dt;
+          compPhaseBeat += cp.dw * dt;
+        }
+
+        const phaseR = compPhaseG - compPhaseBeat;
+        const phaseG = compPhaseG;
+        const phaseB = compPhaseG + compPhaseBeat;
+
+        mRed = wrapCrestIndex(mRed, cp.kR, phaseR, x0, xMin + 8, xMax - 8);
+        mGreen = wrapCrestIndex(mGreen, cp.kG, phaseG, x0, xMin + 8, xMax - 8);
+        mBlue = wrapCrestIndex(mBlue, cp.kB, phaseB, x0, xMin + 8, xMax - 8);
+
+        const xR = x0 + (phaseR + 2 * Math.PI * mRed) / cp.kR;
+        const xG = x0 + (phaseG + 2 * Math.PI * mGreen) / cp.kG;
+        const xB = x0 + (phaseB + 2 * Math.PI * mBlue) / cp.kB;
+
+        cCtx.fillStyle = "rgba(15, 23, 42, 0.55)";
+        cCtx.strokeStyle = "#1e293b";
+        cCtx.lineWidth = 1.2;
+        cCtx.fillRect(xMin, topY0, plotW, topH);
+        cCtx.strokeRect(xMin, topY0, plotW, topH);
+
+        cCtx.fillStyle = "rgba(15, 23, 42, 0.55)";
+        cCtx.fillRect(xMin, botY0, plotW, botH);
+        cCtx.strokeRect(xMin, botY0, plotW, botH);
+
+        cCtx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+        cCtx.lineWidth = 1;
+        cCtx.beginPath();
+        cCtx.moveTo(xMin, cyA); cCtx.lineTo(xMax, cyA);
+        cCtx.moveTo(xMin, cyB); cCtx.lineTo(xMax, cyB);
+        cCtx.stroke();
+
+        cCtx.font = "700 11px system-ui, sans-serif";
+        cCtx.textAlign = "left";
+        cCtx.fillStyle = "#cbd5e1";
+        cCtx.fillText("A. Component Waves Only — Individual Wavelengths & Phase Velocities (v_p)", xMin + 10, topY0 + 16);
+        cCtx.fillText("B. Resulting Packet Group — Superposition Sum (R + G + B) / 3 & Group Velocity (v_g)", xMin + 10, botY0 + 16);
+
+        cCtx.font = "600 10px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+        cCtx.fillStyle = "#64748b";
+        cCtx.textAlign = "right";
+        cCtx.fillText("▼ Same x-position projected from component crests onto packet group ▼", xMax - 6, topY1 + 14);
+
+        const waves = [
+          { id: "red",   x: xR, k: cp.kR, ph: phaseR, vpFrac: cp.vpRFrac, color: "#ef4444", line: "rgba(239, 68, 68, 0.55)", glow: "rgba(239, 68, 68, 0.26)", tag: "R", topTagY: topY0 + 34 },
+          { id: "green", x: xG, k: cp.kG, ph: phaseG, vpFrac: cp.vpGFrac, color: "#22c55e", line: "rgba(34, 197, 94, 0.55)", glow: "rgba(34, 197, 94, 0.26)", tag: "G", topTagY: cyA },
+          { id: "blue",  x: xB, k: cp.kB, ph: phaseB, vpFrac: cp.vpBFrac, color: "#3b82f6", line: "rgba(59, 130, 246, 0.58)", glow: "rgba(59, 130, 246, 0.28)", tag: "B", topTagY: topY1 - 12 }
+        ];
+
+        waves.forEach((w) => {
+          const isTracked = trackMode === "all" || trackMode === w.id;
+          cCtx.strokeStyle = isTracked ? w.color : w.line;
+          cCtx.globalAlpha = isTracked ? 0.95 : 0.35;
+          cCtx.lineWidth = isTracked ? 2.2 : 1.3;
+          cCtx.beginPath();
+          for (let x = xMin; x <= xMax; x += 2) {
+            const y = cyA - compAmp * Math.cos(w.k * (x - x0) - w.ph);
+            if (x === xMin) cCtx.moveTo(x, y);
+            else cCtx.lineTo(x, y);
+          }
+          cCtx.stroke();
+        });
+        cCtx.globalAlpha = 1.0;
+
+        if (cp.dk > 1e-4) {
+          cCtx.strokeStyle = "rgba(245, 158, 11, 0.62)";
+          cCtx.setLineDash([5, 4]);
+          cCtx.lineWidth = 1.5;
+          for (const sgn of [-1, 1]) {
+            cCtx.beginPath();
+            for (let x = xMin; x <= xMax; x += 3) {
+              const env = Math.abs((1 + 2 * Math.cos(cp.dk * (x - x0) - compPhaseBeat)) / 3);
+              const y = cyB + sgn * sumAmp * env;
+              if (x === xMin) cCtx.moveTo(x, y);
+              else cCtx.lineTo(x, y);
+            }
+            cCtx.stroke();
+          }
+          cCtx.setLineDash([]);
+        }
+
+        cCtx.strokeStyle = "#e2e8f0";
+        cCtx.lineWidth = 2.3;
+        cCtx.beginPath();
+        for (let x = xMin; x <= xMax; x += 2) {
+          const dx = x - x0;
+          const sum = (Math.cos(cp.kR * dx - phaseR) + Math.cos(cp.kG * dx - phaseG) + Math.cos(cp.kB * dx - phaseB)) / 3;
+          const y = cyB - sumAmp * sum;
+          if (x === xMin) cCtx.moveTo(x, y);
+          else cCtx.lineTo(x, y);
+        }
+        cCtx.stroke();
+
+        if (cp.dk > 1e-4) {
+          mBeat = wrapCrestIndex(mBeat, cp.dk, compPhaseBeat, x0, xMin + 12, xMax - 12);
+          const bx = x0 + (compPhaseBeat + 2 * Math.PI * mBeat) / cp.dk;
+          const by = cyB - sumAmp;
+
+          cCtx.strokeStyle = "rgba(245, 158, 11, 0.35)";
+          cCtx.setLineDash([3, 3]);
+          cCtx.lineWidth = 1.3;
+          cCtx.beginPath();
+          cCtx.moveTo(bx, by);
+          cCtx.lineTo(bx, cyB + sumAmp * 0.6);
+          cCtx.stroke();
+          cCtx.setLineDash([]);
+
+          cCtx.fillStyle = "#f59e0b";
+          cCtx.strokeStyle = "#ffffff";
+          cCtx.lineWidth = 1.7;
+          cCtx.beginPath();
+          cCtx.moveTo(bx, by - 7);
+          cCtx.lineTo(bx + 7, by);
+          cCtx.lineTo(bx, by + 7);
+          cCtx.lineTo(bx - 7, by);
+          cCtx.closePath();
+          cCtx.fill();
+          cCtx.stroke();
+
+          cCtx.fillStyle = "#fbbf24";
+          cCtx.font = "700 10.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+          cCtx.textAlign = "center";
+          cCtx.fillText(`Group Peak v_g (${cp.vgFrac.toFixed(2)}c)`, bx, botY0 + 30);
+        }
+
+        const activeWaves = waves.filter((w) => trackMode === "all" || trackMode === w.id);
+        const botLabelY = {};
+        if (activeWaves.length === 3) {
+          const tight = Math.abs(xR - xG) < 24 || Math.abs(xG - xB) < 24 || Math.abs(xR - xB) < 24;
+          botLabelY.red   = tight ? botY1 - 36 : botY1 - 12;
+          botLabelY.green = tight ? botY1 - 22 : botY1 - 12;
+          botLabelY.blue  = tight ? botY1 - 8  : botY1 - 12;
+        } else {
+          activeWaves.forEach((w) => { botLabelY[w.id] = botY1 - 12; });
+        }
+
+        const crestY = cyA - compAmp;
+
+        activeWaves.forEach((w) => {
+          const dx = w.x - x0;
+          const sumAtX = (Math.cos(cp.kR * dx - phaseR) + Math.cos(cp.kG * dx - phaseG) + Math.cos(cp.kB * dx - phaseB)) / 3;
+          const packetY = cyB - sumAmp * sumAtX;
+
+          cCtx.save();
+          cCtx.strokeStyle = w.color;
+          cCtx.globalAlpha = 0.55;
+          cCtx.lineWidth = 1.4;
+          cCtx.setLineDash([4, 4]);
+          cCtx.beginPath();
+          cCtx.moveTo(w.x, crestY);
+          cCtx.lineTo(w.x, botY1 - 2);
+          cCtx.stroke();
+          cCtx.restore();
+
+          const arrowY = topY1 + 14;
+          cCtx.fillStyle = w.color;
+          cCtx.beginPath();
+          cCtx.moveTo(w.x, arrowY + 4);
+          cCtx.lineTo(w.x - 4, arrowY - 3);
+          cCtx.lineTo(w.x + 4, arrowY - 3);
+          cCtx.closePath();
+          cCtx.fill();
+
+          cCtx.fillStyle = w.glow;
+          cCtx.beginPath();
+          cCtx.arc(w.x, crestY, 11, 0, Math.PI * 2);
+          cCtx.fill();
+
+          cCtx.fillStyle = w.color;
+          cCtx.beginPath();
+          cCtx.arc(w.x, crestY, 5.6, 0, Math.PI * 2);
+          cCtx.fill();
+          cCtx.strokeStyle = "#ffffff";
+          cCtx.lineWidth = 1.8;
+          cCtx.stroke();
+
+          const topLabel = trackMode === "all" ? w.tag : `${w.tag} Crest (${w.vpFrac.toFixed(2)}c)`;
+          drawPillTag(cCtx, w.x, trackMode === "all" ? w.topTagY : topY0 + 34, topLabel, w.color, "rgba(11, 17, 32, 0.9)");
+
+          cCtx.fillStyle = w.glow;
+          cCtx.beginPath();
+          cCtx.arc(w.x, packetY, 11, 0, Math.PI * 2);
+          cCtx.fill();
+
+          cCtx.fillStyle = w.color;
+          cCtx.beginPath();
+          cCtx.arc(w.x, packetY, 5.6, 0, Math.PI * 2);
+          cCtx.fill();
+          cCtx.strokeStyle = "#ffffff";
+          cCtx.lineWidth = 1.8;
+          cCtx.stroke();
+
+          const botLabel = trackMode === "all" ? w.tag : `${w.tag} in Packet`;
+          drawPillTag(cCtx, w.x, botLabelY[w.id], botLabel, w.color, "rgba(11, 17, 32, 0.92)");
+        });
+      }
+
+      // =========================================================================
+      // PANEL 4: Optical Link (Span-Proportional Exaggerated Spread + Total Sum + Red ISI Zone)
+      // =========================================================================
+      function drawLinkPanel() {
+        const rect = linkCanvas.getBoundingClientRect();
+        const W = rect.width;
+        const H = rect.height;
+        lCtx.clearRect(0, 0, W, H);
+        drawGrid(lCtx, W, H);
+
+        const p = getPhysics();
+        const txX = 64;
+        const rxX = W - 92;
+        const midX = (txX + rxX) * 0.5;
+        const span = Math.max(220, rxX - txX);
+
+        const laneY = H * 0.62;
+        const baseSigma = Math.max(9, Math.min(14, span * 0.0145));
+
+        // Normalized signed dispersion strength: +1.00 at default Normal SOI (slope=-1.13, Δλ=8 nm)
+        // Clamped gently at ±2.0 so extreme slider combinations stay readable inside the link
+        const rawSignedSpread = (-slope / 1.13) * (dLambdaNm / 8);
+        const signedSpread = Math.max(-2.0, Math.min(2.0, rawSignedSpread));
+        const absSpread = Math.abs(signedSpread);
+
+        // Link Zones
+        if (linkMode === "comp" && absSpread > 0.02) {
+          const isNormalFirst = signedSpread > 0;
+          lCtx.fillStyle = isNormalFirst ? "rgba(245, 158, 11, 0.08)" : "rgba(244, 63, 94, 0.08)";
+          lCtx.fillRect(txX, 34, span * 0.5, H - 68);
+          lCtx.strokeStyle = isNormalFirst ? "rgba(245, 158, 11, 0.35)" : "rgba(244, 63, 94, 0.35)";
+          lCtx.strokeRect(txX, 34, span * 0.5, H - 68);
+
+          lCtx.fillStyle = isNormalFirst ? "rgba(244, 63, 94, 0.08)" : "rgba(245, 158, 11, 0.08)";
+          lCtx.fillRect(midX, 34, span * 0.5, H - 68);
+          lCtx.strokeStyle = isNormalFirst ? "rgba(244, 63, 94, 0.35)" : "rgba(245, 158, 11, 0.35)";
+          lCtx.strokeRect(midX, 34, span * 0.5, H - 68);
+
+          lCtx.font = "600 11px system-ui, sans-serif";
+          lCtx.textAlign = "center";
+          lCtx.fillStyle = isNormalFirst ? "#fbbf24" : "#fb7185";
+          lCtx.fillText(
+            isNormalFirst ? "Stage 1: Normal (Red leads Blue)" : "Stage 1: Anomalous (Blue leads Red)",
+            txX + span * 0.25,
+            50
+          );
+          lCtx.fillStyle = isNormalFirst ? "#fb7185" : "#fbbf24";
+          lCtx.fillText(
+            isNormalFirst ? "Stage 2: Anomalous Compensator (Blue catches Red)" : "Stage 2: Normal Compensator (Red catches Blue)",
+            midX + span * 0.25,
+            50
+          );
+        } else {
+          lCtx.fillStyle = "rgba(30, 41, 59, 0.32)";
+          lCtx.fillRect(txX, 34, span, H - 68);
+          lCtx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+          lCtx.strokeRect(txX, 34, span, H - 68);
+
+          lCtx.fillStyle = "#94a3b8";
+          lCtx.font = "600 11px system-ui, sans-serif";
+          lCtx.textAlign = "center";
+          const headerTxt = dLambdaNm === 0
+            ? "Monochromatic Signal (Δλ = 0 nm) — Zero Broadening"
+            : p.regime === "nondisp"
+              ? `Non-Dispersive Medium (dn/dλ = 0, Δλ = ${dLambdaNm} nm) — Zero Broadening`
+              : linkMode === "wait"
+                ? `Long Dispersive Link (dn/dλ = ${slope.toFixed(2)}, Δλ = ${dLambdaNm} nm) — Widened Bit Slots`
+                : `Long Dispersive Link (dn/dλ = ${slope.toFixed(2)}, Δλ = ${dLambdaNm} nm) — High-Speed Bit Spacing`;
+          lCtx.fillText(headerTxt, txX + span * 0.5, 50);
+        }
+
+        // Baseline
+        lCtx.strokeStyle = "rgba(148, 163, 184, 0.22)";
+        lCtx.beginPath();
+        lCtx.moveTo(txX, laneY);
+        lCtx.lineTo(rxX, laneY);
+        lCtx.stroke();
+
+        // TX Block
+        lCtx.fillStyle = "#1e293b";
+        lCtx.strokeStyle = "#38bdf8";
+        lCtx.lineWidth = 1.6;
+        lCtx.fillRect(14, laneY - 40, 44, 78);
+        lCtx.strokeRect(14, laneY - 40, 44, 78);
+        lCtx.fillStyle = "#f8fafc";
+        lCtx.font = "700 11px system-ui, sans-serif";
+        lCtx.textAlign = "center";
+        lCtx.fillText("TX", 36, laneY - 6);
+        lCtx.fillStyle = "#94a3b8";
+        lCtx.font = "10px system-ui, sans-serif";
+        lCtx.fillText("Source", 36, laneY + 10);
+
+        // RX Block
+        lCtx.fillStyle = "#1e293b";
+        lCtx.strokeStyle = "#10b981";
+        lCtx.lineWidth = 1.6;
+        lCtx.fillRect(rxX + 6, laneY - 40, 72, 78);
+        lCtx.strokeRect(rxX + 6, laneY - 40, 72, 78);
+        lCtx.fillStyle = "#f8fafc";
+        lCtx.font = "700 11px system-ui, sans-serif";
+        lCtx.fillText("RX", rxX + 42, laneY - 8);
+        lCtx.fillStyle = "#34d399";
+        lCtx.font = "10px system-ui, sans-serif";
+        lCtx.fillText("Detector", rxX + 42, laneY + 8);
+
+        // Progress-normalized spacing & span-proportional spread so ISI is obvious on any screen width
+        const cycleDur = 5.4;
+        const u = (simTime % cycleDur) / cycleDur;
+        // Convert cycle progress so Bit 1 travels from progress 0 -> 1.15 cleanly
+        const progBit1 = (u - 0.03) / 0.68;
+        const dProg = linkMode === "wait" ? 0.36 : 0.17;
+        const bitProgs = [progBit1, progBit1 - dProg];
+
+        function buildBit(progress, idx) {
+          const active = progress >= -0.02 && progress <= 1.16;
+          const pClamp = Math.max(0, Math.min(1.16, progress));
+          const xCenter = txX + pClamp * span;
+
+          let signedDeltaPx = 0;
+          if (linkMode === "comp") {
+            const tri = pClamp <= 0.5 ? pClamp * 2 : Math.max(0, (1.0 - pClamp) * 2);
+            signedDeltaPx = tri * (0.11 * span) * signedSpread;
+          } else {
+            signedDeltaPx = pClamp * (0.115 * span) * signedSpread;
+          }
+
+          return {
+            label: `Bit ${idx + 1} ('1')`,
+            active,
+            progress: pClamp,
+            xCenter,
+            xRed: xCenter + signedDeltaPx,
+            xGreen: xCenter,
+            xBlue: xCenter - signedDeltaPx,
+            absDeltaPx: Math.abs(signedDeltaPx)
+          };
+        }
+
+        const bitsData = bitProgs.map((pr, idx) => buildBit(pr, idx));
+
+        function evalBitEnv(b, x) {
+          if (!b.active) return 0;
+          const eR = Math.exp(-Math.pow(x - b.xRed, 2) / (2 * baseSigma * baseSigma));
+          const eG = Math.exp(-Math.pow(x - b.xGreen, 2) / (2 * baseSigma * baseSigma));
+          const eB = Math.exp(-Math.pow(x - b.xBlue, 2) / (2 * baseSigma * baseSigma));
+          return (eR + eG + eB) / 2.3;
+        }
+
+        // 1) Draw Bit Clock Slot Brackets along top
+        bitsData.forEach((b, idx) => {
+          if (!b.active || b.progress > 1.06) return;
+          const slotHalfW = linkMode === "wait"
+            ? Math.max(span * 0.09, b.absDeltaPx + baseSigma * 1.4)
+            : span * 0.065;
+          const bracketY = laneY - 76;
+
+          lCtx.strokeStyle = idx === 0 ? "rgba(56, 189, 248, 0.55)" : "rgba(167, 139, 250, 0.55)";
+          lCtx.lineWidth = 1.4;
+          lCtx.beginPath();
+          lCtx.moveTo(Math.max(txX, b.xGreen - slotHalfW), bracketY + 6);
+          lCtx.lineTo(Math.max(txX, b.xGreen - slotHalfW), bracketY);
+          lCtx.lineTo(Math.min(rxX, b.xGreen + slotHalfW), bracketY);
+          lCtx.lineTo(Math.min(rxX, b.xGreen + slotHalfW), bracketY + 6);
+          lCtx.stroke();
+
+          lCtx.fillStyle = idx === 0 ? "#7dd3fc" : "#c4b5fd";
+          lCtx.font = "600 10.5px system-ui, sans-serif";
+          lCtx.textAlign = "center";
+          lCtx.fillText(linkMode === "wait" ? `${b.label} [Guard Window]` : b.label, b.xGreen, bracketY - 5);
+        });
+
+        // 2) Draw Individual RGB Component Pulses for Each Bit
+        bitsData.forEach((b) => {
+          if (!b.active) return;
+          const colors = dLambdaNm === 0
+            ? [{ cx: b.xGreen, stroke: "#38bdf8" }]
+            : [
+                { cx: b.xBlue, stroke: "#3b82f6" },
+                { cx: b.xGreen, stroke: "#22c55e" },
+                { cx: b.xRed, stroke: "#ef4444" }
+              ];
+
+          colors.forEach((c) => {
+            lCtx.strokeStyle = c.stroke;
+            lCtx.globalAlpha = 0.82;
+            lCtx.lineWidth = 1.6;
+            lCtx.beginPath();
+            const cMin = Math.max(txX, c.cx - baseSigma * 2.4);
+            const cMax = Math.min(rxX, c.cx + baseSigma * 2.4);
+            if (cMax <= cMin) return;
+            for (let x = cMin; x <= cMax; x += 2) {
+              const env = Math.exp(-Math.pow(x - c.cx, 2) / (2 * baseSigma * baseSigma));
+              const y = laneY - 38 * env;
+              if (x === cMin) lCtx.moveTo(x, y);
+              else lCtx.lineTo(x, y);
+            }
+            lCtx.stroke();
+          });
+          lCtx.globalAlpha = 1.0;
+        });
+
+        // 3) Highlight Exact ISI Overlap Region (min(Bit1, Bit2)) in Translucent Crimson
+        const b1 = bitsData[0];
+        const b2 = bitsData[1];
+        let peakOverlap = 0;
+        let overlapCenterX = 0;
+        let overlapWeight = 0;
+
+        if (b1.active && b2.active) {
+          lCtx.fillStyle = "rgba(244, 63, 94, 0.42)";
+          lCtx.beginPath();
+          let inOverlap = false;
+          for (let x = txX; x <= rxX; x += 2) {
+            const e1 = evalBitEnv(b1, x);
+            const e2 = evalBitEnv(b2, x);
+            const ov = Math.min(e1, e2);
+            if (ov > 0.03) {
+              if (!inOverlap) {
+                lCtx.moveTo(x, laneY);
+                inOverlap = true;
+              }
+              lCtx.lineTo(x, laneY - 52 * ov);
+              if (ov > peakOverlap) peakOverlap = ov;
+              overlapCenterX += x * ov;
+              overlapWeight += ov;
+            } else if (inOverlap) {
+              lCtx.lineTo(x, laneY);
+              inOverlap = false;
+            }
+          }
+          if (inOverlap) lCtx.lineTo(rxX, laneY);
+          lCtx.closePath();
+          lCtx.fill();
+        }
+
+        // 4) Draw Combined Total Optical Signal (Bit 1 + Bit 2) — What the Detector Actually Sees
+        if (b1.active || b2.active) {
+          lCtx.strokeStyle = "rgba(248, 250, 252, 0.92)";
+          lCtx.lineWidth = 2.3;
+          lCtx.beginPath();
+          for (let x = txX; x <= rxX; x += 2) {
+            const total = Math.min(1.45, evalBitEnv(b1, x) + evalBitEnv(b2, x));
+            const y = laneY - 52 * total;
+            if (x === txX) lCtx.moveTo(x, y);
+            else lCtx.lineTo(x, y);
+          }
+          lCtx.stroke();
+        }
+
+        const hasISI = peakOverlap > 0.08;
+
+        // Floating "ISI!" badge right over the collision zone
+        if (hasISI && overlapWeight > 0) {
+          const ox = overlapCenterX / overlapWeight;
+          drawPillTag(lCtx, ox, laneY + 14, "ISI OVERLAP", "#fb7185", "rgba(136, 19, 55, 0.85)");
+        }
+
+        // Status readout at bottom-right
+        const statusY = H - 18;
+        lCtx.font = "700 11.5px system-ui, sans-serif";
+        lCtx.textAlign = "right";
+
+        if (dLambdaNm === 0 || p.regime === "nondisp") {
+          lCtx.fillStyle = "#34d399";
+          lCtx.fillText("Zero dispersion spread — pulses stay narrow and separated", rxX - 10, statusY);
+        } else if (linkMode === "uncomp") {
+          if (hasISI) {
+            lCtx.fillStyle = "#fb7185";
+            lCtx.fillText("⚠ ISI COLLISION: Bits merge into one blurred signal at RX", rxX - 10, statusY);
+          } else {
+            lCtx.fillStyle = "#fbbf24";
+            lCtx.fillText("Broadening along link — watch tails merge as pulses approach RX", rxX - 10, statusY);
+          }
+        } else if (linkMode === "wait") {
+          if (hasISI) {
+            lCtx.fillStyle = "#fb7185";
+            lCtx.fillText("⚠ Extreme dispersion: spread exceeds guard window", rxX - 10, statusY);
+          } else {
+            lCtx.fillStyle = "#34d399";
+            lCtx.fillText("✓ CLEAN READ: Guard window keeps bits separated (lower Gbps)", rxX - 10, statusY);
+          }
+        } else {
+          if (hasISI && b1.progress < 0.82) {
+            lCtx.fillStyle = "#fbbf24";
+            lCtx.fillText("Stage 1 spread near midpoint — Stage 2 re-compressing before RX...", rxX - 10, statusY);
+          } else {
+            lCtx.fillStyle = "#38bdf8";
+            lCtx.fillText("✓ RE-COMPRESSED AT RX: Opposite slopes cancel net dispersion", rxX - 10, statusY);
+          }
+        }
+      }
+
+      function animate(now) {
+        if (!lastFrameTime) lastFrameTime = now;
+        const dt = Math.min((now - lastFrameTime) / 1000, 0.05) * speed;
+        lastFrameTime = now;
+
+        if (playing) simTime += dt;
+
+        drawTangentPanel();
+        drawRacePanel(dt);
+        drawComponentPanel(dt);
+        drawLinkPanel();
+
+        requestAnimationFrame(animate);
+      }
+
+      window.onload = function () {
+        resizeAll();
+        updateUI();
+        requestAnimationFrame(animate);
+      };
+    })();
+  </script>
+</body>
+</html>
